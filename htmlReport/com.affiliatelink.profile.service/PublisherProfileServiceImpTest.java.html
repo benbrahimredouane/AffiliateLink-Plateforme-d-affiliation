@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PublisherProfileServiceImpTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.profile.service</a> &gt; <span class="el_source">PublisherProfileServiceImpTest.java</span></div><h1>PublisherProfileServiceImpTest.java</h1><pre class="source lang-java linenums">package com.affiliatelink.profile.service;
+
+import com.affiliatelink.common.exception.EmailExistException;
+import com.affiliatelink.profile.dto.CreateAdvertiserReq;
+import com.affiliatelink.profile.dto.CreateAdvertiserRes;
+import com.affiliatelink.profile.dto.CreatePublisherReq;
+import com.affiliatelink.profile.dto.CreatePublisherRes;
+import com.affiliatelink.profile.model.AdvertiserProfile;
+import com.affiliatelink.profile.model.Niche;
+import com.affiliatelink.profile.model.PublisherProfile;
+import com.affiliatelink.profile.model.Status;
+import com.affiliatelink.profile.repository.ProfileRepository;
+import com.affiliatelink.profile.repository.PublisherProfileRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L27">class PublisherProfileServiceImpTest {</span>
+    @Mock
+    private PublisherProfileRepository publisherProfileRepository;
+    @Mock
+    private ProfileRepository profileRepository;
+
+    @InjectMocks
+    private PublisherProfileServiceImp publisherProfileService;
+
+    @Test
+    void shouldCreatePublisherWithPendingStatus(){
+        //given
+<span class="fc" id="L39">        CreatePublisherReq req = new CreatePublisherReq(</span>
+                &quot;publisher@test.com&quot;,
+                &quot;pub&quot;,&quot;bendaoud&quot;,
+                Niche.BEAUTY,&quot;some bio&quot;,
+                &quot;morocco&quot;);
+
+<span class="fc" id="L45">        when(profileRepository.existsByemail(req.email())).thenReturn(false);</span>
+<span class="fc" id="L46">        when(publisherProfileRepository.save(any(PublisherProfile.class)))</span>
+<span class="fc" id="L47">                .thenAnswer(invocation -&gt; invocation.getArgument(0));</span>
+
+        //when
+
+<span class="fc" id="L51">        CreatePublisherRes res = publisherProfileService.createPublisher(req);</span>
+
+        //result asset then
+
+<span class="fc" id="L55">        assertThat(res).isNotNull();</span>
+<span class="fc" id="L56">        assertThat(res.email()).isEqualTo(req.email());</span>
+<span class="fc" id="L57">        assertThat(res.bio()).isEqualTo(req.bio());</span>
+<span class="fc" id="L58">        assertThat(res.country()).isEqualTo(req.country());</span>
+<span class="fc" id="L59">        assertThat(res.firstName()).isEqualTo(req.firstName());</span>
+<span class="fc" id="L60">        assertThat(res.lastName()).isEqualTo(req.lastName());</span>
+<span class="fc" id="L61">        assertThat(res.niche()).isEqualTo(req.niche());</span>
+<span class="fc" id="L62">        assertThat(res.status()).isEqualTo(Status.PENDING);</span>
+
+<span class="fc" id="L64">        verify(profileRepository).existsByemail(req.email());</span>
+<span class="fc" id="L65">        verify(publisherProfileRepository).save(any(PublisherProfile.class));</span>
+
+
+
+<span class="fc" id="L69">    }</span>
+    @Test
+    void shouldRejectAdvertiserProfileCreationWhenEmailAlreadyExists(){
+        //Given
+
+<span class="fc" id="L74">        CreatePublisherReq req = new CreatePublisherReq(</span>
+                &quot;publisher@test.com&quot;,
+                &quot;pub&quot;,&quot;bendaoud&quot;,
+                Niche.BEAUTY,&quot;some bio&quot;,
+                &quot;morocco&quot;);
+<span class="fc" id="L79">        when(profileRepository.existsByemail(req.email())).thenReturn(true);</span>
+
+        //act + assert when + then
+<span class="fc" id="L82">        assertThatThrownBy(()-&gt;</span>
+<span class="nc" id="L83">                publisherProfileService.createPublisher(req))</span>
+<span class="fc" id="L84">                .isInstanceOf(EmailExistException.class)</span>
+<span class="fc" id="L85">                .hasMessage(&quot;email already in use&quot;);</span>
+
+<span class="fc" id="L87">        verify(profileRepository).existsByemail(req.email());</span>
+<span class="fc" id="L88">        verify(publisherProfileRepository , never()).save(any(PublisherProfile.class));</span>
+
+
+<span class="fc" id="L91">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

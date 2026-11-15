@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateOfferReq.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.dto</a> &gt; <span class="el_source">CreateOfferReq.java</span></div><h1>CreateOfferReq.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.dto;
+
+import com.affiliatelink.offer.model.Niche;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+import java.util.Set;
+
+<span class="nc" id="L11">public record CreateOfferReq (</span>
+        @NotNull(message = &quot;advertider id is required&quot;)
+        Long advertiserId,
+
+        @NotBlank(message = &quot;title is required&quot;)
+        @Size(max = 255)
+        String title,
+
+        @NotBlank(message = &quot;description must be not blank&quot;)
+        String description,
+
+        @NotBlank(message = &quot;landing is required&quot;)
+        @Size(max = 2048)
+        @Pattern(regexp = &quot;^https?://\\S+$&quot;, message = &quot;url must start with http:// or https://&quot;)
+        String landingUrl,
+
+        @NotNull(message = &quot;niche is required &quot;)
+        Niche niche,
+
+        Set&lt;@NotBlank @Size(max = 50) String&gt; tags
+
+
+) { }
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

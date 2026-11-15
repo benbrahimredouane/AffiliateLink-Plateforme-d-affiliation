@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CampaignServiceImp.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.service</a> &gt; <span class="el_source">CampaignServiceImp.java</span></div><h1>CampaignServiceImp.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.service;
+
+import com.affiliatelink.common.exception.AdvertiserNotActiveException;
+import com.affiliatelink.common.exception.CampaignNotFoundException;
+import com.affiliatelink.common.exception.OfferNotFoundException;
+import com.affiliatelink.offer.dto.CreateCampaignReq;
+import com.affiliatelink.offer.dto.CreateCampaignRes;
+import com.affiliatelink.offer.mapper.CampaignMapper;
+import com.affiliatelink.offer.model.Campaign;
+import com.affiliatelink.offer.model.CampaignStatus;
+import com.affiliatelink.offer.model.Offer;
+import com.affiliatelink.offer.repository.CampaignRepository;
+import com.affiliatelink.offer.repository.OfferRepository;
+import com.affiliatelink.profile.ProfileApi;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+public class CampaignServiceImp implements  CampaignService {
+
+    private final CampaignRepository campaignRepository;
+    private final OfferRepository offerRepository;
+    private final CampaignMapper campaignMapper;
+    private final ProfileApi profileApi;
+
+    public CampaignServiceImp(CampaignRepository campaignRepository, OfferRepository offerRepository,
+<span class="fc" id="L29">                              CampaignMapper campaignMapper, ProfileApi profileApi) {</span>
+<span class="fc" id="L30">        this.campaignRepository = campaignRepository;</span>
+<span class="fc" id="L31">        this.offerRepository = offerRepository;</span>
+<span class="fc" id="L32">        this.campaignMapper = campaignMapper;</span>
+<span class="fc" id="L33">        this.profileApi = profileApi;</span>
+<span class="fc" id="L34">    }</span>
+
+    @Transactional
+    public CreateCampaignRes createCampaign(Long offerId, CreateCampaignReq req) {
+<span class="nc" id="L38">        Offer offer = offerRepository.findById(offerId)</span>
+<span class="nc" id="L39">                .orElseThrow(() -&gt; new OfferNotFoundException(&quot;this offer not exists&quot;));</span>
+
+<span class="nc bnc" id="L41" title="All 2 branches missed.">        if (!profileApi.isProfileAdvertiserActive(offer.getAdvertiserId())) {</span>
+<span class="nc" id="L42">            throw new AdvertiserNotActiveException(&quot;Advertiser &quot; + offer.getAdvertiserId() + &quot; is not active&quot;);</span>
+        }
+
+<span class="nc" id="L45">        Campaign campaign = campaignMapper.toEntity(req);</span>
+<span class="nc" id="L46">        offer.addCampaign(campaign);</span>
+
+<span class="nc" id="L48">        return campaignMapper.toRes(campaignRepository.save(campaign));</span>
+    }
+    @Transactional(readOnly = true)
+    public List&lt;CreateCampaignRes&gt; findByStatus(CampaignStatus status) {
+<span class="nc" id="L52">        return campaignRepository.findByCampaignStatus(status).stream()</span>
+<span class="nc" id="L53">                .map(campaignMapper::toRes)</span>
+<span class="nc" id="L54">                .toList();</span>
+    }
+    @Transactional
+    public void changeStatus(Long id, CampaignStatus newStatus) {
+<span class="nc" id="L58">        Campaign campaign = campaignRepository.findById(id)</span>
+<span class="nc" id="L59">                .orElseThrow(() -&gt; new CampaignNotFoundException(&quot;this campaign not exists&quot;));</span>
+
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if (newStatus == CampaignStatus.ACTIVE) {</span>
+<span class="nc" id="L62">            List&lt;Campaign&gt; others = campaignRepository.findByOfferIdAndCampaignStatusAndIdNot(</span>
+<span class="nc" id="L63">                    campaign.getOffer().getId(), CampaignStatus.ACTIVE, id);</span>
+
+<span class="nc bnc" id="L65" title="All 2 branches missed.">            for (Campaign other : others) {</span>
+<span class="nc" id="L66">                other.changeStatus(CampaignStatus.PAUSED);</span>
+<span class="nc" id="L67">            }</span>
+<span class="nc" id="L68">            campaignRepository.flush();   // the pause reaches the database before the activation</span>
+        }
+
+<span class="nc" id="L71">        campaign.changeStatus(newStatus);</span>
+<span class="nc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

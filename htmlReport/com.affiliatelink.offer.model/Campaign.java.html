@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Campaign.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.model</a> &gt; <span class="el_source">Campaign.java</span></div><h1>Campaign.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.model;
+
+import com.affiliatelink.common.exception.StatusInvalidException;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Entity
+@Table(name = &quot;offer_campaigns&quot;)
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Campaign {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = &quot;offer_id&quot;, nullable = false)
+    private Offer offer;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(name = &quot;start_date&quot;, nullable = false)
+    private LocalDate startDate;
+
+    @Column(name = &quot;end_date&quot;, nullable = false)
+    private LocalDate endDate;
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal budget;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = &quot;payout_model&quot;, nullable = false, length = 20)
+    private PayoutModel payoutModel;
+
+    @Column(name = &quot;payout_value&quot;, nullable = false, precision = 10, scale = 2)
+    private BigDecimal payoutValue;
+
+<span class="nc" id="L45">    @Enumerated(EnumType.STRING)</span>
+    @Column(name = &quot;status&quot;, nullable = false, length = 20)
+    private CampaignStatus campaignStatus = CampaignStatus.DRAFT;
+
+
+    public Campaign(String name, LocalDate startDate, LocalDate endDate,
+<span class="nc" id="L51">                    BigDecimal budget, PayoutModel payoutModel, BigDecimal payoutValue) {</span>
+<span class="nc" id="L52">        this.name = name;</span>
+<span class="nc" id="L53">        this.startDate = startDate;</span>
+<span class="nc" id="L54">        this.endDate = endDate;</span>
+<span class="nc" id="L55">        this.budget = budget;</span>
+<span class="nc" id="L56">        this.payoutModel = payoutModel;</span>
+<span class="nc" id="L57">        this.payoutValue = payoutValue;</span>
+<span class="nc" id="L58">    }</span>
+
+    void setOffer(Offer offer) {
+<span class="nc" id="L61">        this.offer = offer;</span>
+<span class="nc" id="L62">    }</span>
+
+    public void changeStatus(CampaignStatus newStatus) {
+<span class="nc bnc" id="L65" title="All 16 branches missed.">        boolean allowed = (campaignStatus == CampaignStatus.DRAFT &amp;&amp; newStatus == CampaignStatus.ACTIVE)</span>
+                || (campaignStatus == CampaignStatus.ACTIVE
+                &amp;&amp; (newStatus == CampaignStatus.PAUSED || newStatus == CampaignStatus.ENDED))
+                || (campaignStatus == CampaignStatus.PAUSED
+                &amp;&amp; (newStatus == CampaignStatus.ACTIVE || newStatus == CampaignStatus.ENDED));
+
+<span class="nc bnc" id="L71" title="All 2 branches missed.">        if (!allowed) {</span>
+<span class="nc" id="L72">            throw new StatusInvalidException(&quot;cannot change from &quot; + campaignStatus + &quot; to &quot; + newStatus);</span>
+        }
+
+<span class="nc bnc" id="L75" title="All 4 branches missed.">        if (newStatus == CampaignStatus.ACTIVE &amp;&amp; endDate.isBefore(LocalDate.now())) {</span>
+<span class="nc" id="L76">            throw new StatusInvalidException(&quot;the end date has passed, this campaign cannot be activated&quot;);</span>
+        }
+
+<span class="nc" id="L79">        this.campaignStatus = newStatus;</span>
+<span class="nc" id="L80">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

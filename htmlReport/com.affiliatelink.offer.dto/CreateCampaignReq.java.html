@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateCampaignReq.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.dto</a> &gt; <span class="el_source">CreateCampaignReq.java</span></div><h1>CreateCampaignReq.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.dto;
+
+import com.affiliatelink.offer.model.PayoutModel;
+import jakarta.validation.constraints.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+<span class="nc" id="L9">public record CreateCampaignReq(</span>
+        @NotBlank @Size(max = 255) String name,
+        @NotNull LocalDate startDate,
+        @NotNull LocalDate endDate,
+        @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal budget,
+        @NotNull PayoutModel payoutModel,
+        @NotNull @Positive @Digits(integer = 8, fraction = 2) BigDecimal payoutValue
+) {
+
+    @AssertTrue(message = &quot;endDate must be after startDate&quot;)
+    public boolean isEndDateAfterStartDate() {
+<span class="nc bnc" id="L20" title="All 6 branches missed.">        return startDate == null || endDate == null || endDate.isAfter(startDate);</span>
+    }
+
+    @AssertTrue(message = &quot;for CPA_PERCENT, payoutValue must be between 0 and 100&quot;)
+    public boolean isPayoutValueValid() {
+<span class="nc bnc" id="L25" title="All 4 branches missed.">        if (payoutModel != PayoutModel.CPA_PERCENT || payoutValue == null) {</span>
+<span class="nc" id="L26">            return true;</span>
+        }
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        return payoutValue.compareTo(BigDecimal.valueOf(100)) &lt;= 0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

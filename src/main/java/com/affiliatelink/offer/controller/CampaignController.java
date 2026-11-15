@@ -6,7 +6,6 @@ import com.affiliatelink.offer.dto.CreateCampaignReq;
 import com.affiliatelink.offer.dto.CreateCampaignRes;
 import com.affiliatelink.offer.model.CampaignStatus;
 import com.affiliatelink.offer.service.CampaignService;
-import com.affiliatelink.offer.service.CampaignServiceImp;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

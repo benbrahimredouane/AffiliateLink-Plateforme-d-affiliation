@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OfferMapperImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.mapper</a> &gt; <span class="el_source">OfferMapperImpl.java</span></div><h1>OfferMapperImpl.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.mapper;
+
+import com.affiliatelink.offer.dto.CreateOfferReq;
+import com.affiliatelink.offer.dto.CreateOfferRes;
+import com.affiliatelink.offer.dto.FindOfferRes;
+import com.affiliatelink.offer.dto.SearchOfferRes;
+import com.affiliatelink.offer.model.Niche;
+import com.affiliatelink.offer.model.Offer;
+import com.affiliatelink.offer.model.Tag;
+import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import javax.annotation.processing.Generated;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
+    date = &quot;2026-11-15T00:28:15+0100&quot;,
+    comments = &quot;version: 1.6.3, compiler: javac, environment: Java 17.0.12 (Oracle Corporation)&quot;
+)
+@Component
+<span class="fc" id="L22">public class OfferMapperImpl implements OfferMapper {</span>
+
+    @Override
+    public Offer toEntity(CreateOfferReq req) {
+<span class="nc bnc" id="L26" title="All 2 branches missed.">        if ( req == null ) {</span>
+<span class="nc" id="L27">            return null;</span>
+        }
+
+<span class="nc" id="L30">        Offer offer = new Offer();</span>
+
+<span class="nc" id="L32">        offer.setAdvertiserId( req.advertiserId() );</span>
+<span class="nc" id="L33">        offer.setTitle( req.title() );</span>
+<span class="nc" id="L34">        offer.setDescription( req.description() );</span>
+<span class="nc" id="L35">        offer.setLandingUrl( req.landingUrl() );</span>
+<span class="nc" id="L36">        offer.setNiche( req.niche() );</span>
+
+<span class="nc" id="L38">        return offer;</span>
+    }
+
+    @Override
+    public CreateOfferRes toRes(Offer offer) {
+<span class="nc bnc" id="L43" title="All 2 branches missed.">        if ( offer == null ) {</span>
+<span class="nc" id="L44">            return null;</span>
+        }
+
+<span class="nc" id="L47">        Long id = null;</span>
+<span class="nc" id="L48">        Long advertiserId = null;</span>
+<span class="nc" id="L49">        String title = null;</span>
+<span class="nc" id="L50">        String description = null;</span>
+<span class="nc" id="L51">        String landingUrl = null;</span>
+<span class="nc" id="L52">        Niche niche = null;</span>
+<span class="nc" id="L53">        Set&lt;String&gt; tags = null;</span>
+<span class="nc" id="L54">        LocalDateTime createdAt = null;</span>
+
+<span class="nc" id="L56">        id = offer.getId();</span>
+<span class="nc" id="L57">        advertiserId = offer.getAdvertiserId();</span>
+<span class="nc" id="L58">        title = offer.getTitle();</span>
+<span class="nc" id="L59">        description = offer.getDescription();</span>
+<span class="nc" id="L60">        landingUrl = offer.getLandingUrl();</span>
+<span class="nc" id="L61">        niche = offer.getNiche();</span>
+<span class="nc" id="L62">        tags = tagSetToStringSet( offer.getTags() );</span>
+<span class="nc" id="L63">        createdAt = offer.getCreatedAt();</span>
+
+<span class="nc" id="L65">        CreateOfferRes createOfferRes = new CreateOfferRes( id, advertiserId, title, description, landingUrl, niche, tags, createdAt );</span>
+
+<span class="nc" id="L67">        return createOfferRes;</span>
+    }
+
+    @Override
+    public FindOfferRes toFindOfferRes(Offer offer) {
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        if ( offer == null ) {</span>
+<span class="nc" id="L73">            return null;</span>
+        }
+
+<span class="nc" id="L76">        Long id = null;</span>
+<span class="nc" id="L77">        Long advertiserId = null;</span>
+<span class="nc" id="L78">        String title = null;</span>
+<span class="nc" id="L79">        String description = null;</span>
+<span class="nc" id="L80">        String landingUrl = null;</span>
+<span class="nc" id="L81">        Niche niche = null;</span>
+<span class="nc" id="L82">        LocalDateTime createdAt = null;</span>
+<span class="nc" id="L83">        Set&lt;String&gt; tags = null;</span>
+
+<span class="nc" id="L85">        id = offer.getId();</span>
+<span class="nc" id="L86">        advertiserId = offer.getAdvertiserId();</span>
+<span class="nc" id="L87">        title = offer.getTitle();</span>
+<span class="nc" id="L88">        description = offer.getDescription();</span>
+<span class="nc" id="L89">        landingUrl = offer.getLandingUrl();</span>
+<span class="nc" id="L90">        niche = offer.getNiche();</span>
+<span class="nc" id="L91">        createdAt = offer.getCreatedAt();</span>
+<span class="nc" id="L92">        tags = tagSetToStringSet( offer.getTags() );</span>
+
+<span class="nc" id="L94">        FindOfferRes findOfferRes = new FindOfferRes( id, advertiserId, title, description, landingUrl, niche, createdAt, tags );</span>
+
+<span class="nc" id="L96">        return findOfferRes;</span>
+    }
+
+    @Override
+    public SearchOfferRes toSearchOfferRes(Offer offer) {
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if ( offer == null ) {</span>
+<span class="nc" id="L102">            return null;</span>
+        }
+
+<span class="nc" id="L105">        Long id = null;</span>
+<span class="nc" id="L106">        Long advertiserId = null;</span>
+<span class="nc" id="L107">        String title = null;</span>
+<span class="nc" id="L108">        String landingUrl = null;</span>
+<span class="nc" id="L109">        Niche niche = null;</span>
+<span class="nc" id="L110">        Set&lt;String&gt; tags = null;</span>
+<span class="nc" id="L111">        LocalDateTime createdAt = null;</span>
+
+<span class="nc" id="L113">        id = offer.getId();</span>
+<span class="nc" id="L114">        advertiserId = offer.getAdvertiserId();</span>
+<span class="nc" id="L115">        title = offer.getTitle();</span>
+<span class="nc" id="L116">        landingUrl = offer.getLandingUrl();</span>
+<span class="nc" id="L117">        niche = offer.getNiche();</span>
+<span class="nc" id="L118">        tags = tagSetToStringSet( offer.getTags() );</span>
+<span class="nc" id="L119">        createdAt = offer.getCreatedAt();</span>
+
+<span class="nc" id="L121">        SearchOfferRes searchOfferRes = new SearchOfferRes( id, advertiserId, title, landingUrl, niche, tags, createdAt );</span>
+
+<span class="nc" id="L123">        return searchOfferRes;</span>
+    }
+
+    protected Set&lt;String&gt; tagSetToStringSet(Set&lt;Tag&gt; set) {
+<span class="nc bnc" id="L127" title="All 2 branches missed.">        if ( set == null ) {</span>
+<span class="nc" id="L128">            return null;</span>
+        }
+
+<span class="nc" id="L131">        Set&lt;String&gt; set1 = new LinkedHashSet&lt;String&gt;( Math.max( (int) ( set.size() / .75f ) + 1, 16 ) );</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        for ( Tag tag : set ) {</span>
+<span class="nc" id="L133">            set1.add( map( tag ) );</span>
+<span class="nc" id="L134">        }</span>
+
+<span class="nc" id="L136">        return set1;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

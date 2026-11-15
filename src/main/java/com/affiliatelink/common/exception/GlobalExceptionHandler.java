@@ -86,6 +86,12 @@ public class GlobalExceptionHandler {
                     .status(HttpStatus.BAD_REQUEST)
                     .body(response);
         }
+        @ExceptionHandler(DateExpiredException.class)
+    public ResponseEntity<Map<String,String>> handledateexpired(DateExpiredException exception){
+        Map<String,String> error = new HashMap<>();
+        error.put("error","the end date has passed, this campaign cannot be activated");
+        return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
 
 
 }
