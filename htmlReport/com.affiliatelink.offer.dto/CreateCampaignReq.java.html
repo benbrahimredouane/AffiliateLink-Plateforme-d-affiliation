@@ -6,7 +6,7 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-<span class="nc" id="L9">public record CreateCampaignReq(</span>
+<span class="fc" id="L9">public record CreateCampaignReq(</span>
         @NotBlank @Size(max = 255) String name,
         @NotNull LocalDate startDate,
         @NotNull LocalDate endDate,
@@ -17,15 +17,15 @@ import java.time.LocalDate;
 
     @AssertTrue(message = &quot;endDate must be after startDate&quot;)
     public boolean isEndDateAfterStartDate() {
-<span class="nc bnc" id="L20" title="All 6 branches missed.">        return startDate == null || endDate == null || endDate.isAfter(startDate);</span>
+<span class="pc bpc" id="L20" title="2 of 6 branches missed.">        return startDate == null || endDate == null || endDate.isAfter(startDate);</span>
     }
 
     @AssertTrue(message = &quot;for CPA_PERCENT, payoutValue must be between 0 and 100&quot;)
     public boolean isPayoutValueValid() {
-<span class="nc bnc" id="L25" title="All 4 branches missed.">        if (payoutModel != PayoutModel.CPA_PERCENT || payoutValue == null) {</span>
-<span class="nc" id="L26">            return true;</span>
+<span class="pc bpc" id="L25" title="1 of 4 branches missed.">        if (payoutModel != PayoutModel.CPA_PERCENT || payoutValue == null) {</span>
+<span class="fc" id="L26">            return true;</span>
         }
-<span class="nc bnc" id="L28" title="All 2 branches missed.">        return payoutValue.compareTo(BigDecimal.valueOf(100)) &lt;= 0;</span>
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        return payoutValue.compareTo(BigDecimal.valueOf(100)) &lt;= 0;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

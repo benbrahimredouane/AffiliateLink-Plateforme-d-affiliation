@@ -1,13 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CampaignTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.model</a> &gt; <span class="el_source">CampaignTest.java</span></div><h1>CampaignTest.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.model;
 
+import com.affiliatelink.common.exception.DateExpiredException;
+
+import com.affiliatelink.common.exception.StatusInvalidException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
-<span class="fc" id="L7">class CampaignTest {</span>
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+
+
+<span class="fc" id="L17">class CampaignTest {</span>
+
+
+    @ParameterizedTest
+    @CsvSource( {
+            &quot;DRAFT, ACTIVE&quot;,
+            &quot;ACTIVE, PAUSED&quot;,
+            &quot;ACTIVE, ENDED&quot;,
+            &quot;PAUSED, ACTIVE&quot;,
+            &quot;PAUSED, ENDED&quot;})
+    void shouldAllowValidStatusTransactions( CampaignStatus cur , CampaignStatus newS) {
+        //arrange
+
+<span class="fc" id="L30">        Campaign campaign = createCampaignWithStatus(cur);</span>
+        //act
+<span class="fc" id="L32">        campaign.changeStatus(newS);</span>
+
+        //assert
+
+<span class="fc" id="L36">        assertThat(campaign.getCampaignStatus()).isEqualTo(newS);</span>
+<span class="fc" id="L37">    }</span>
+
+    @ParameterizedTest
+    @CsvSource({
+            &quot;DRAFT, DRAFT&quot;,
+            &quot;DRAFT, PAUSED&quot;,
+            &quot;DRAFT, ENDED&quot;,
+            &quot;ACTIVE, DRAFT&quot;,
+            &quot;ACTIVE, ACTIVE&quot;,
+            &quot;PAUSED, DRAFT&quot;,
+            &quot;PAUSED, PAUSED&quot;,
+            &quot;ENDED, DRAFT&quot;,
+            &quot;ENDED, ACTIVE&quot;,
+            &quot;ENDED, PAUSED&quot;,
+            &quot;ENDED, ENDED&quot;
+    })
+    void shouldNotAllowInvalidStatusTransactions(CampaignStatus cur, CampaignStatus newS){
+        //arrange
+<span class="fc" id="L55">        Campaign campaign = createCampaignWithStatus(cur);</span>
+
+        //act + assert
+<span class="pc" id="L58">        assertThatThrownBy(()-&gt; campaign.changeStatus(newS)).isInstanceOf(StatusInvalidException.class).hasMessage(&quot;cannot change from &quot; + cur + &quot; to &quot; + newS);</span>
+
+
+<span class="fc" id="L61">        assertThat(campaign.getCampaignStatus()).isEqualTo(cur);</span>
+
+
+<span class="fc" id="L64">    }</span>
+    @Test
+    void shouldRefuseActivationOfCampaignWhenTheCampaignHasExpired(){
+        //arrange
+<span class="fc" id="L68">        Campaign campaign = createCampaign(</span>
+<span class="fc" id="L69">                LocalDate.now().minusDays(2)</span>
+        );
+
+        //act + assert
+
+<span class="pc" id="L74">        assertThatThrownBy(()-&gt;campaign.changeStatus(CampaignStatus.ACTIVE)).isInstanceOf(DateExpiredException.class).hasMessage(&quot;the end date has passed, this campaign cannot be activated&quot;);</span>
+<span class="fc" id="L75">        assertThat(campaign.getCampaignStatus()).isEqualTo(CampaignStatus.DRAFT);</span>
+
+
+<span class="fc" id="L78">    }</span>
 
     @Test
-    void changeStatus() {
-<span class="fc" id="L11">    }</span>
+    void shouldAllowActivationOfCampaignWhenTheCampaignHasNotExpired(){
+        //arrange
+<span class="fc" id="L83">        Campaign campaign = createCampaign(</span>
+<span class="fc" id="L84">                LocalDate.now().plusDays(15)</span>
+        );
+
+        //act
+<span class="fc" id="L88">        campaign.changeStatus(CampaignStatus.ACTIVE);</span>
+
+
+        //assert
+<span class="fc" id="L92">        assertThat(campaign.getCampaignStatus()).isEqualTo(CampaignStatus.ACTIVE);</span>
+
+
+<span class="fc" id="L95">    }</span>
+
+    private Campaign createCampaignWithStatus(CampaignStatus status) {
+
+<span class="fc" id="L99">        Campaign campaign = createCampaign();</span>
+
+<span class="fc bfc" id="L101" title="All 6 branches covered.">        if (status == CampaignStatus.ACTIVE</span>
+                || status == CampaignStatus.PAUSED
+                || status == CampaignStatus.ENDED) {
+
+<span class="fc" id="L105">            campaign.changeStatus(CampaignStatus.ACTIVE);</span>
+        }
+
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        if (status == CampaignStatus.PAUSED) {</span>
+<span class="fc" id="L109">            campaign.changeStatus(CampaignStatus.PAUSED);</span>
+        }
+
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        if (status == CampaignStatus.ENDED) {</span>
+<span class="fc" id="L113">            campaign.changeStatus(CampaignStatus.ENDED);</span>
+        }
+
+<span class="fc" id="L116">        return campaign;</span>
+    }
+
+    private Campaign createCampaign(){
+<span class="fc" id="L120">        return createCampaign(</span>
+<span class="fc" id="L121">                LocalDate.now().plusDays(15)</span>
+        );
+    }
+
+    private Campaign createCampaign(LocalDate EndDate){
+<span class="fc" id="L126">        return new Campaign(&quot;campaign1&quot;,LocalDate.now(),EndDate, new BigDecimal(1000),PayoutModel.CPC, new BigDecimal(1254));</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

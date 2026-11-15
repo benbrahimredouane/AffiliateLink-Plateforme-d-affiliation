@@ -20,12 +20,12 @@ public class ProfileSuspendedListener {
 
     @ApplicationModuleListener
     public void on(ProfileSuspended event) {
-<span class="nc" id="L23">        List&lt;Campaign&gt; activeCampaigns = campaignRepository</span>
-<span class="nc" id="L24">                .findByOfferAdvertiserIdAndCampaignStatus(event.profileId(), CampaignStatus.ACTIVE);</span>
+<span class="fc" id="L23">        List&lt;Campaign&gt; activeCampaigns = campaignRepository</span>
+<span class="fc" id="L24">                .findByOfferAdvertiserIdAndCampaignStatus(event.profileId(), CampaignStatus.ACTIVE);</span>
 
-<span class="nc bnc" id="L26" title="All 2 branches missed.">        for (Campaign campaign : activeCampaigns) {</span>
-<span class="nc" id="L27">            campaign.changeStatus(CampaignStatus.PAUSED);</span>
-<span class="nc" id="L28">        }</span>
-<span class="nc" id="L29">    }</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (Campaign campaign : activeCampaigns) {</span>
+<span class="fc" id="L27">            campaign.changeStatus(CampaignStatus.PAUSED);</span>
+<span class="fc" id="L28">        }</span>
+<span class="fc" id="L29">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

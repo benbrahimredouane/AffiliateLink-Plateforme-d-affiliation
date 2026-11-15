@@ -11,19 +11,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OfferTest {
 
+
     private Offer createOffer() {
-        return new Offer(
-                1L,
-                10L,
-                "Old title",
-                "Old description",
-                "https://old.example.com",
-                Niche.TECH,
-                null,
-                null,
-                null
-        );
+        Offer offer = new Offer();
+
+        offer.setId(1L);
+        offer.setAdvertiserId(10L);
+        offer.setTitle("Old title");
+        offer.setDescription("Old description");
+        offer.setLandingUrl("https://old.example.com");
+        offer.setNiche(Niche.TECH);
+
+        return offer;
     }
+
 
     @Test
     void shouldUpdateOfferInformation() {

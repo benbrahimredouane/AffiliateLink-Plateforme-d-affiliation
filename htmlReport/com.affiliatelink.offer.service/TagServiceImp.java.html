@@ -18,16 +18,16 @@ public class TagServiceImp implements  TagService{
 <span class="fc" id="L18">    }</span>
     @Transactional
     public Set&lt;Tag&gt; resolve(Set&lt;String&gt; names){
-<span class="nc" id="L21">        Set&lt;String&gt; normalnames = new HashSet&lt;&gt;();</span>
-<span class="nc bnc" id="L22" title="All 2 branches missed.">        for (String raw : names){</span>
-<span class="nc" id="L23">            normalnames.add(raw.strip().toLowerCase(Locale.ROOT));</span>
-<span class="nc" id="L24">        }</span>
-<span class="nc" id="L25">        Set&lt;Tag&gt; tags = new HashSet&lt;&gt;();</span>
-<span class="nc bnc" id="L26" title="All 2 branches missed.">        for (String name : normalnames){</span>
-<span class="nc" id="L27">            tagRepository.insertIfNotExists(name);</span>
-<span class="nc" id="L28">            tags.add(tagRepository.findByName(name).orElseThrow());</span>
-<span class="nc" id="L29">        }</span>
-<span class="nc" id="L30">        return tags;</span>
+<span class="fc" id="L21">        Set&lt;String&gt; normalnames = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L22" title="All 2 branches covered.">        for (String raw : names){</span>
+<span class="fc" id="L23">            normalnames.add(raw.strip().toLowerCase(Locale.ROOT));</span>
+<span class="fc" id="L24">        }</span>
+<span class="fc" id="L25">        Set&lt;Tag&gt; tags = new HashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        for (String name : normalnames){</span>
+<span class="fc" id="L27">            tagRepository.insertIfNotExists(name);</span>
+<span class="fc" id="L28">            tags.add(tagRepository.findByName(name).orElseThrow());</span>
+<span class="fc" id="L29">        }</span>
+<span class="fc" id="L30">        return tags;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

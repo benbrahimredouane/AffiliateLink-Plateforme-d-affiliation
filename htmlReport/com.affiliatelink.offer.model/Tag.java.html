@@ -21,20 +21,20 @@ public class Tag {
     @Column(nullable = false , unique = true , length = 50)
     private String name;
 
-<span class="nc" id="L24">    @ManyToMany(mappedBy = &quot;tags&quot;)</span>
+<span class="fc" id="L24">    @ManyToMany(mappedBy = &quot;tags&quot;)</span>
     private Set&lt;Offer&gt; offers = new HashSet&lt;&gt;();
 
-<span class="nc" id="L27">    public Tag(String name){</span>
-<span class="nc" id="L28">        this.name = name.trim().toLowerCase(Locale.ROOT);</span>
-<span class="nc" id="L29">    }</span>
+<span class="fc" id="L27">    public Tag(String name){</span>
+<span class="fc" id="L28">        this.name = name.trim().toLowerCase(Locale.ROOT);</span>
+<span class="fc" id="L29">    }</span>
 
     @Override
     public boolean equals(Object o){
-<span class="nc bnc" id="L33" title="All 6 branches missed.">        return this == o || (o instanceof Tag other &amp;&amp; Objects.equals(name , other.name));</span>
+<span class="pc bpc" id="L33" title="1 of 6 branches missed.">        return this == o || (o instanceof Tag other &amp;&amp; Objects.equals(name , other.name));</span>
     }
     @Override
     public int hashCode(){
-<span class="nc" id="L37">        return Objects.hash(</span>
+<span class="fc" id="L37">        return Objects.hash(</span>
                 name
         );
     }

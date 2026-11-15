@@ -6,7 +6,6 @@ import com.affiliatelink.offer.dto.CreateCampaignReq;
 import com.affiliatelink.offer.dto.CreateCampaignRes;
 import com.affiliatelink.offer.model.CampaignStatus;
 import com.affiliatelink.offer.service.CampaignService;
-import com.affiliatelink.offer.service.CampaignServiceImp;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,26 +19,26 @@ public class CampaignController {
 
     private final CampaignService campaignService;
 
-<span class="fc" id="L23">    public CampaignController(CampaignService campaignService) {</span>
-<span class="fc" id="L24">        this.campaignService = campaignService;</span>
-<span class="fc" id="L25">    }</span>
+<span class="fc" id="L22">    public CampaignController(CampaignService campaignService) {</span>
+<span class="fc" id="L23">        this.campaignService = campaignService;</span>
+<span class="fc" id="L24">    }</span>
 
     @PostMapping(&quot;/offres/{id}/campaigns&quot;)
     public ResponseEntity&lt;CreateCampaignRes&gt; create(@PathVariable(&quot;id&quot;) Long offerId,
                                                     @Valid @RequestBody CreateCampaignReq req) {
-<span class="nc" id="L30">        CreateCampaignRes res = campaignService.createCampaign(offerId, req);</span>
-<span class="nc" id="L31">        return ResponseEntity.status(HttpStatus.CREATED).body(res);</span>
+<span class="nc" id="L29">        CreateCampaignRes res = campaignService.createCampaign(offerId, req);</span>
+<span class="nc" id="L30">        return ResponseEntity.status(HttpStatus.CREATED).body(res);</span>
     }
     @GetMapping(&quot;/campaigns&quot;)
     public ResponseEntity&lt;List&lt;CreateCampaignRes&gt;&gt; findByStatus(
             @RequestParam(name = &quot;status&quot;, defaultValue = &quot;ACTIVE&quot;) CampaignStatus status) {
-<span class="nc" id="L36">        return ResponseEntity.status(HttpStatus.OK).body(campaignService.findByStatus(status));</span>
+<span class="nc" id="L35">        return ResponseEntity.status(HttpStatus.OK).body(campaignService.findByStatus(status));</span>
     }
     @PatchMapping(&quot;/campaigns/{id}/status&quot;)
     public ResponseEntity&lt;Void&gt; changeStatus(@PathVariable(&quot;id&quot;) Long id,
                                              @Valid @RequestBody ChangeCampaignStatusReq req) {
-<span class="nc" id="L41">        campaignService.changeStatus(id, req.status());</span>
-<span class="nc" id="L42">        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();</span>
+<span class="nc" id="L40">        campaignService.changeStatus(id, req.status());</span>
+<span class="nc" id="L41">        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

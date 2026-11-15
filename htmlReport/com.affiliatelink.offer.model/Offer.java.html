@@ -64,24 +64,24 @@ public class Offer {
         }
 <span class="nc" id="L65">    }</span>
     public void addTag(Tag tag) {
-<span class="nc" id="L67">        tags.add(tag);</span>
-<span class="nc" id="L68">    }</span>
+<span class="fc" id="L67">        tags.add(tag);</span>
+<span class="fc" id="L68">    }</span>
 
     public void update(String title, String description, String landingUrl, Niche niche) {
-<span class="nc" id="L71">        this.title = title;</span>
-<span class="nc" id="L72">        this.description = description;</span>
-<span class="nc" id="L73">        this.landingUrl = landingUrl;</span>
-<span class="nc" id="L74">        this.niche = niche;</span>
-<span class="nc" id="L75">    }</span>
+<span class="fc" id="L71">        this.title = title;</span>
+<span class="fc" id="L72">        this.description = description;</span>
+<span class="fc" id="L73">        this.landingUrl = landingUrl;</span>
+<span class="fc" id="L74">        this.niche = niche;</span>
+<span class="fc" id="L75">    }</span>
 
     public void replaceTags(Set&lt;Tag&gt; newTags) {
-<span class="nc" id="L78">        tags.retainAll(newTags);   // remove the tags that are no longer wanted</span>
-<span class="nc" id="L79">        tags.addAll(newTags);      // add the new ones</span>
-<span class="nc" id="L80">    }</span>
+<span class="fc" id="L78">        tags.retainAll(newTags);   // remove the tags that are no longer wanted</span>
+<span class="fc" id="L79">        tags.addAll(newTags);      // add the new ones</span>
+<span class="fc" id="L80">    }</span>
     public void addCampaign(Campaign campaign) {
-<span class="nc" id="L82">        campaigns.add(campaign);</span>
-<span class="nc" id="L83">        campaign.setOffer(this);</span>
-<span class="nc" id="L84">    }</span>
+<span class="fc" id="L82">        campaigns.add(campaign);</span>
+<span class="fc" id="L83">        campaign.setOffer(this);</span>
+<span class="fc" id="L84">    }</span>
 
 
     }

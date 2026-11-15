@@ -33,35 +33,35 @@ public class OfferServiceImp implements OfferService{
 
     @Transactional
     public CreateOfferRes createOffer(CreateOfferReq req) {
-<span class="nc bnc" id="L36" title="All 2 branches missed.">        if (!profileApi.isProfileAdvertiserActive(req.advertiserId())) {</span>
-<span class="nc" id="L37">            throw new AdvertiserNotActiveException(&quot;Advertiser &quot; + req.advertiserId() + &quot; is not active&quot;);</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (!profileApi.isProfileAdvertiserActive(req.advertiserId())) {</span>
+<span class="fc" id="L37">            throw new AdvertiserNotActiveException(&quot;Advertiser &quot; + req.advertiserId() + &quot; is not active&quot;);</span>
         }
 
-<span class="nc" id="L40">        Offer offer = offerMapper.toEntity(req);</span>
+<span class="fc" id="L40">        Offer offer = offerMapper.toEntity(req);</span>
 
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        if (req.tags() != null) {</span>
-<span class="nc" id="L43">            offer.replaceTags(tagService.resolve(req.tags()));</span>
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (req.tags() != null) {</span>
+<span class="fc" id="L43">            offer.replaceTags(tagService.resolve(req.tags()));</span>
         }
 
-<span class="nc" id="L46">        return offerMapper.toRes(offerRepository.save(offer));</span>
+<span class="fc" id="L46">        return offerMapper.toRes(offerRepository.save(offer));</span>
     }
 
     @Transactional(readOnly = true)
     public FindOfferRes findbyId(Long id) {
-<span class="nc" id="L51">        Offer offer = offerRepository.findById(id)</span>
-<span class="nc" id="L52">                .orElseThrow(() -&gt; new OfferNotFoundException(&quot;this offer not exists&quot;));</span>
+<span class="fc" id="L51">        Offer offer = offerRepository.findById(id)</span>
+<span class="pc" id="L52">                .orElseThrow(() -&gt; new OfferNotFoundException(&quot;this offer not exists&quot;));</span>
 <span class="nc" id="L53">        return offerMapper.toFindOfferRes(offer);</span>
     }
 
     @Transactional
     public FindOfferRes update(Long id, UpdateOfferReq req) {
-<span class="nc" id="L58">        Offer offer = offerRepository.findById(id)</span>
-<span class="nc" id="L59">                .orElseThrow(() -&gt; new OfferNotFoundException(&quot;this offer not exists&quot;));</span>
+<span class="fc" id="L58">        Offer offer = offerRepository.findById(id)</span>
+<span class="fc" id="L59">                .orElseThrow(() -&gt; new OfferNotFoundException(&quot;this offer not exists&quot;));</span>
 
-<span class="nc" id="L61">        offer.update(req.title(), req.description(), req.landingUrl(), req.niche());</span>
-<span class="nc" id="L62">        offer.replaceTags(tagService.resolve(req.tags()));</span>
+<span class="fc" id="L61">        offer.update(req.title(), req.description(), req.landingUrl(), req.niche());</span>
+<span class="fc" id="L62">        offer.replaceTags(tagService.resolve(req.tags()));</span>
 
-<span class="nc" id="L64">        return offerMapper.toFindOfferRes(offer);   // mapped inside the transaction, lazy data is still readable</span>
+<span class="fc" id="L64">        return offerMapper.toFindOfferRes(offer);   // mapped inside the transaction, lazy data is still readable</span>
     }
     @Transactional(readOnly = true)
     public Page&lt;SearchOfferRes&gt; search(Niche niche, Long advertiserId, String tag,

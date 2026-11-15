@@ -86,6 +86,12 @@ import java.util.Map;
 <span class="nc" id="L86">                    .status(HttpStatus.BAD_REQUEST)</span>
 <span class="nc" id="L87">                    .body(response);</span>
         }
+        @ExceptionHandler(DateExpiredException.class)
+    public ResponseEntity&lt;Map&lt;String,String&gt;&gt; handledateexpired(DateExpiredException exception){
+<span class="nc" id="L91">        Map&lt;String,String&gt; error = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L92">        error.put(&quot;error&quot;,&quot;the end date has passed, this campaign cannot be activated&quot;);</span>
+<span class="nc" id="L93">        return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);</span>
+        }
 
 
 }

@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CampaignServiceImpTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.service</a> &gt; <span class="el_source">CampaignServiceImpTest.java</span></div><h1>CampaignServiceImpTest.java</h1><pre class="source lang-java linenums">
+package com.affiliatelink.offer.service;
+
+import com.affiliatelink.common.exception.AdvertiserNotActiveException;
+import com.affiliatelink.common.exception.CampaignNotFoundException;
+import com.affiliatelink.common.exception.OfferNotFoundException;
+import com.affiliatelink.offer.dto.CreateCampaignReq;
+import com.affiliatelink.offer.dto.CreateCampaignRes;
+import com.affiliatelink.offer.mapper.CampaignMapper;
+import com.affiliatelink.offer.model.*;
+import com.affiliatelink.offer.repository.CampaignRepository;
+import com.affiliatelink.offer.repository.OfferRepository;
+import com.affiliatelink.profile.ProfileApi;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+<span class="fc" id="L30">class CampaignServiceImpTest {</span>
+
+    @Mock
+    private CampaignRepository campaignRepository;
+
+    @Mock
+    private OfferRepository offerRepository;
+
+    @Mock
+    private CampaignMapper campaignMapper;
+
+    @Mock
+    private ProfileApi profileApi;
+
+    @InjectMocks
+    private CampaignServiceImp campaignService;
+
+    @Test
+    void shouldThrowExceptionWhenOfferDoesNotExist() {
+<span class="fc" id="L49">        Long offerId = 1L;</span>
+
+<span class="fc" id="L51">        when(offerRepository.findById(offerId))</span>
+<span class="fc" id="L52">                .thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L54">        CreateCampaignReq req = createRequest();</span>
+
+<span class="fc" id="L56">        assertThatThrownBy(() -&gt;</span>
+<span class="nc" id="L57">                campaignService.createCampaign(offerId, req)</span>
+        )
+<span class="fc" id="L59">                .isInstanceOf(OfferNotFoundException.class)</span>
+<span class="fc" id="L60">                .hasMessage(&quot;this offer not exists&quot;);</span>
+
+<span class="fc" id="L62">        verify(profileApi, never()).isProfileAdvertiserActive(anyLong());</span>
+<span class="fc" id="L63">        verify(campaignRepository, never()).save(any());</span>
+<span class="fc" id="L64">    }</span>
+
+    @Test
+    void shouldRejectCampaignWhenAdvertiserIsNotActive() {
+<span class="fc" id="L68">        Long offerId = 1L;</span>
+<span class="fc" id="L69">        Offer offer = createOffer();</span>
+
+<span class="fc" id="L71">        when(offerRepository.findById(offerId))</span>
+<span class="fc" id="L72">                .thenReturn(Optional.of(offer));</span>
+
+<span class="fc" id="L74">        when(profileApi.isProfileAdvertiserActive(offer.getAdvertiserId()))</span>
+<span class="fc" id="L75">                .thenReturn(false);</span>
+
+<span class="fc" id="L77">        assertThatThrownBy(() -&gt;</span>
+<span class="nc" id="L78">                campaignService.createCampaign(offerId, createRequest())</span>
+        )
+<span class="fc" id="L80">                .isInstanceOf(AdvertiserNotActiveException.class)</span>
+<span class="fc" id="L81">                .hasMessage(&quot;Advertiser 10 is not active&quot;);</span>
+
+<span class="fc" id="L83">        verify(campaignRepository, never()).save(any());</span>
+<span class="fc" id="L84">    }</span>
+
+    @Test
+    void shouldCreateCampaignWhenOfferAndAdvertiserAreValid() {
+<span class="fc" id="L88">        Long offerId = 1L;</span>
+
+<span class="fc" id="L90">        Offer offer = createOffer();</span>
+<span class="fc" id="L91">        Campaign campaign = createCampaign();</span>
+
+<span class="fc" id="L93">        CreateCampaignReq req = createRequest();</span>
+
+<span class="fc" id="L95">        CreateCampaignRes response = new CreateCampaignRes(</span>
+<span class="fc" id="L96">                5L,</span>
+                offerId,
+                &quot;Summer campaign&quot;,
+<span class="fc" id="L99">                req.startDate(),</span>
+<span class="fc" id="L100">                req.endDate(),</span>
+<span class="fc" id="L101">                req.budget(),</span>
+<span class="fc" id="L102">                req.payoutModel(),</span>
+<span class="fc" id="L103">                req.payoutValue(),</span>
+                CampaignStatus.DRAFT
+        );
+
+<span class="fc" id="L107">        when(offerRepository.findById(offerId))</span>
+<span class="fc" id="L108">                .thenReturn(Optional.of(offer));</span>
+
+<span class="fc" id="L110">        when(profileApi.isProfileAdvertiserActive(10L))</span>
+<span class="fc" id="L111">                .thenReturn(true);</span>
+
+<span class="fc" id="L113">        when(campaignMapper.toEntity(req))</span>
+<span class="fc" id="L114">                .thenReturn(campaign);</span>
+
+<span class="fc" id="L116">        when(campaignRepository.save(campaign))</span>
+<span class="fc" id="L117">                .thenReturn(campaign);</span>
+
+<span class="fc" id="L119">        when(campaignMapper.toRes(campaign))</span>
+<span class="fc" id="L120">                .thenReturn(response);</span>
+
+<span class="fc" id="L122">        CreateCampaignRes result =</span>
+<span class="fc" id="L123">                campaignService.createCampaign(offerId, req);</span>
+
+<span class="fc" id="L125">        assertThat(result).isEqualTo(response);</span>
+<span class="fc" id="L126">        assertThat(offer.getCampaigns()).contains(campaign);</span>
+<span class="fc" id="L127">        assertThat(campaign.getOffer()).isEqualTo(offer);</span>
+
+<span class="fc" id="L129">        verify(campaignRepository).save(campaign);</span>
+<span class="fc" id="L130">    }</span>
+
+    @Test
+    void shouldThrowExceptionWhenCampaignDoesNotExist() {
+<span class="fc" id="L134">        Long campaignId = 99L;</span>
+
+<span class="fc" id="L136">        when(campaignRepository.findById(campaignId))</span>
+<span class="fc" id="L137">                .thenReturn(Optional.empty());</span>
+
+<span class="fc" id="L139">        assertThatThrownBy(() -&gt;</span>
+<span class="nc" id="L140">                campaignService.changeStatus(campaignId, CampaignStatus.ACTIVE)</span>
+        )
+<span class="fc" id="L142">                .isInstanceOf(CampaignNotFoundException.class)</span>
+<span class="fc" id="L143">                .hasMessage(&quot;this campaign not exists&quot;);</span>
+
+<span class="fc" id="L145">        verify(campaignRepository, never()).flush();</span>
+<span class="fc" id="L146">    }</span>
+
+    @Test
+    void shouldPauseOtherActiveCampaignsBeforeActivatingCampaign() {
+<span class="fc" id="L150">        Long offerId = 1L;</span>
+<span class="fc" id="L151">        Long targetId = 2L;</span>
+
+<span class="fc" id="L153">        Offer offer = createOffer();</span>
+
+<span class="fc" id="L155">        Campaign target = createCampaign();</span>
+<span class="fc" id="L156">        Campaign other = createCampaign();</span>
+
+        // Prepare the target campaign as DRAFT.
+<span class="fc" id="L159">        offer.addCampaign(target);</span>
+
+        // Prepare the other campaign as ACTIVE.
+<span class="fc" id="L162">        offer.addCampaign(other);</span>
+<span class="fc" id="L163">        other.changeStatus(CampaignStatus.ACTIVE);</span>
+
+        // Give the target its ID for the repository lookup.
+        // The service uses the campaign ID supplied to changeStatus.
+        // The mocked repository returns this target.
+<span class="fc" id="L168">        when(campaignRepository.findById(targetId))</span>
+<span class="fc" id="L169">                .thenReturn(Optional.of(target));</span>
+
+<span class="fc" id="L171">        when(campaignRepository</span>
+<span class="fc" id="L172">                .findByOfferIdAndCampaignStatusAndIdNot(</span>
+                        offerId,
+                        CampaignStatus.ACTIVE,
+                        targetId
+                ))
+<span class="fc" id="L177">                .thenReturn(List.of(other));</span>
+
+<span class="fc" id="L179">        campaignService.changeStatus(targetId, CampaignStatus.ACTIVE);</span>
+
+<span class="fc" id="L181">        assertThat(other.getCampaignStatus())</span>
+<span class="fc" id="L182">                .isEqualTo(CampaignStatus.PAUSED);</span>
+
+<span class="fc" id="L184">        assertThat(target.getCampaignStatus())</span>
+<span class="fc" id="L185">                .isEqualTo(CampaignStatus.ACTIVE);</span>
+
+<span class="fc" id="L187">        verify(campaignRepository).flush();</span>
+<span class="fc" id="L188">    }</span>
+
+    @Test
+    void shouldNotPauseOtherCampaignsWhenNewStatusIsNotActive() {
+<span class="fc" id="L192">        Long campaignId = 2L;</span>
+
+<span class="fc" id="L194">        Campaign campaign = createCampaign();</span>
+<span class="fc" id="L195">        campaign.changeStatus(CampaignStatus.ACTIVE);</span>
+
+<span class="fc" id="L197">        when(campaignRepository.findById(campaignId))</span>
+<span class="fc" id="L198">                .thenReturn(Optional.of(campaign));</span>
+
+<span class="fc" id="L200">        campaignService.changeStatus(campaignId, CampaignStatus.PAUSED);</span>
+
+<span class="fc" id="L202">        assertThat(campaign.getCampaignStatus())</span>
+<span class="fc" id="L203">                .isEqualTo(CampaignStatus.PAUSED);</span>
+
+<span class="fc" id="L205">        verify(campaignRepository, never())</span>
+<span class="fc" id="L206">                .findByOfferIdAndCampaignStatusAndIdNot(</span>
+<span class="fc" id="L207">                        anyLong(),</span>
+<span class="fc" id="L208">                        any(),</span>
+<span class="fc" id="L209">                        anyLong()</span>
+                );
+
+<span class="fc" id="L212">        verify(campaignRepository, never()).flush();</span>
+<span class="fc" id="L213">    }</span>
+
+    private Offer createOffer() {
+<span class="fc" id="L216">        Offer offer = new Offer();</span>
+<span class="fc" id="L217">        offer.setId(1L);</span>
+<span class="fc" id="L218">        offer.setAdvertiserId(10L);</span>
+<span class="fc" id="L219">        offer.setTitle(&quot;Test offer&quot;);</span>
+<span class="fc" id="L220">        return offer;</span>
+    }
+
+    private Campaign createCampaign() {
+<span class="fc" id="L224">        return new Campaign(</span>
+                &quot;Summer campaign&quot;,
+<span class="fc" id="L226">                LocalDate.now(),</span>
+<span class="fc" id="L227">                LocalDate.now().plusDays(10),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPC,
+                new BigDecimal(&quot;5&quot;)
+        );
+    }
+
+    private CreateCampaignReq createRequest() {
+<span class="fc" id="L235">        return new CreateCampaignReq(</span>
+                &quot;Summer campaign&quot;,
+<span class="fc" id="L237">                LocalDate.now(),</span>
+<span class="fc" id="L238">                LocalDate.now().plusDays(10),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPC,
+                new BigDecimal(&quot;5&quot;)
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
