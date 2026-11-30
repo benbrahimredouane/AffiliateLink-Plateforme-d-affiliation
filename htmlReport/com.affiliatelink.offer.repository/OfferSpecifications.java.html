@@ -7,27 +7,27 @@ import org.springframework.data.jpa.domain.Specification;
 <span class="nc" id="L7">public class OfferSpecifications {</span>
 
     public static Specification&lt;Offer&gt; hasNiche(Niche niche) {
-<span class="nc bnc" id="L10" title="All 2 branches missed.">        return (root, query, cb) -&gt; niche == null</span>
-<span class="nc" id="L11">                ? cb.conjunction()</span>
-<span class="nc" id="L12">                : cb.equal(root.get(&quot;niche&quot;), niche);</span>
+<span class="fc bfc" id="L10" title="All 2 branches covered.">        return (root, query, cb) -&gt; niche == null</span>
+<span class="fc" id="L11">                ? cb.conjunction()</span>
+<span class="fc" id="L12">                : cb.equal(root.get(&quot;niche&quot;), niche);</span>
     }
 
     public static Specification&lt;Offer&gt; hasAdvertiser(Long advertiserId) {
-<span class="nc bnc" id="L16" title="All 2 branches missed.">        return (root, query, cb) -&gt; advertiserId == null</span>
-<span class="nc" id="L17">                ? cb.conjunction()</span>
-<span class="nc" id="L18">                : cb.equal(root.get(&quot;advertiserId&quot;), advertiserId);</span>
+<span class="fc bfc" id="L16" title="All 2 branches covered.">        return (root, query, cb) -&gt; advertiserId == null</span>
+<span class="fc" id="L17">                ? cb.conjunction()</span>
+<span class="fc" id="L18">                : cb.equal(root.get(&quot;advertiserId&quot;), advertiserId);</span>
     }
 
     public static Specification&lt;Offer&gt; hasTag(String tag) {
-<span class="nc bnc" id="L22" title="All 4 branches missed.">        return (root, query, cb) -&gt; (tag == null || tag.isBlank())</span>
-<span class="nc" id="L23">                ? cb.conjunction()</span>
-<span class="nc" id="L24">                : cb.equal(root.join(&quot;tags&quot;).get(&quot;name&quot;), tag.trim().toLowerCase());</span>
+<span class="pc bpc" id="L22" title="1 of 4 branches missed.">        return (root, query, cb) -&gt; (tag == null || tag.isBlank())</span>
+<span class="fc" id="L23">                ? cb.conjunction()</span>
+<span class="fc" id="L24">                : cb.equal(root.join(&quot;tags&quot;).get(&quot;name&quot;), tag.trim().toLowerCase());</span>
     }
 
     public static Specification&lt;Offer&gt; titleContains(String keyword) {
-<span class="nc bnc" id="L28" title="All 4 branches missed.">        return (root, query, cb) -&gt; (keyword == null || keyword.isBlank())</span>
-<span class="nc" id="L29">                ? cb.conjunction()</span>
-<span class="nc" id="L30">                : cb.like(cb.lower(root.get(&quot;title&quot;)), &quot;%&quot; + keyword.trim().toLowerCase() + &quot;%&quot;);</span>
+<span class="pc bpc" id="L28" title="1 of 4 branches missed.">        return (root, query, cb) -&gt; (keyword == null || keyword.isBlank())</span>
+<span class="fc" id="L29">                ? cb.conjunction()</span>
+<span class="fc" id="L30">                : cb.like(cb.lower(root.get(&quot;title&quot;)), &quot;%&quot; + keyword.trim().toLowerCase() + &quot;%&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -3,6 +3,7 @@ package com.affiliatelink.offer.service;
 import com.affiliatelink.common.exception.AdvertiserNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotFoundException;
 import com.affiliatelink.common.exception.OfferNotFoundException;
+import com.affiliatelink.offer.dto.CampaignDto;
 import com.affiliatelink.offer.dto.CreateCampaignReq;
 import com.affiliatelink.offer.dto.CreateCampaignRes;
 import com.affiliatelink.offer.mapper.CampaignMapper;
@@ -15,6 +16,7 @@ import com.affiliatelink.profile.ProfileApi;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -69,5 +71,11 @@ public class CampaignServiceImp implements  CampaignService {
         }
 
         campaign.changeStatus(newStatus);
+    }
+    @Transactional
+    public List<CampaignDto>  findthedata(CampaignStatus status, LocalDate sdate , LocalDate edate){
+         List<CampaignDto> list = campaignRepository.findcamping(status).stream().filter(campaign -> campaign.startDate().isAfter(sdate) && campaign.startDate().isBefore(edate) ).toList();
+      return list;
+
     }
 }

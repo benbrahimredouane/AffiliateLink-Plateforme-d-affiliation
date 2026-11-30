@@ -49,9 +49,9 @@ public class CampaignServiceImp implements  CampaignService {
     }
     @Transactional(readOnly = true)
     public List&lt;CreateCampaignRes&gt; findByStatus(CampaignStatus status) {
-<span class="nc" id="L52">        return campaignRepository.findByCampaignStatus(status).stream()</span>
-<span class="nc" id="L53">                .map(campaignMapper::toRes)</span>
-<span class="nc" id="L54">                .toList();</span>
+<span class="fc" id="L52">        return campaignRepository.findByCampaignStatus(status).stream()</span>
+<span class="fc" id="L53">                .map(campaignMapper::toRes)</span>
+<span class="fc" id="L54">                .toList();</span>
     }
     @Transactional
     public void changeStatus(Long id, CampaignStatus newStatus) {

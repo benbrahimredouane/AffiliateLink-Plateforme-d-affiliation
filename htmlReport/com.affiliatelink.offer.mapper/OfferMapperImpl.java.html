@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
-    date = &quot;2026-11-15T04:04:03+0100&quot;,
+    date = &quot;2026-11-15T18:55:24+0100&quot;,
     comments = &quot;version: 1.6.3, compiler: javac, environment: Java 17.0.12 (Oracle Corporation)&quot;
 )
 @Component
@@ -23,77 +23,77 @@ import org.springframework.stereotype.Component;
 
     @Override
     public Offer toEntity(CreateOfferReq req) {
-<span class="nc bnc" id="L26" title="All 2 branches missed.">        if ( req == null ) {</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        if ( req == null ) {</span>
 <span class="nc" id="L27">            return null;</span>
         }
 
-<span class="nc" id="L30">        Offer offer = new Offer();</span>
+<span class="fc" id="L30">        Offer offer = new Offer();</span>
 
-<span class="nc" id="L32">        offer.setAdvertiserId( req.advertiserId() );</span>
-<span class="nc" id="L33">        offer.setTitle( req.title() );</span>
-<span class="nc" id="L34">        offer.setDescription( req.description() );</span>
-<span class="nc" id="L35">        offer.setLandingUrl( req.landingUrl() );</span>
-<span class="nc" id="L36">        offer.setNiche( req.niche() );</span>
+<span class="fc" id="L32">        offer.setAdvertiserId( req.advertiserId() );</span>
+<span class="fc" id="L33">        offer.setTitle( req.title() );</span>
+<span class="fc" id="L34">        offer.setDescription( req.description() );</span>
+<span class="fc" id="L35">        offer.setLandingUrl( req.landingUrl() );</span>
+<span class="fc" id="L36">        offer.setNiche( req.niche() );</span>
 
-<span class="nc" id="L38">        return offer;</span>
+<span class="fc" id="L38">        return offer;</span>
     }
 
     @Override
     public CreateOfferRes toRes(Offer offer) {
-<span class="nc bnc" id="L43" title="All 2 branches missed.">        if ( offer == null ) {</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if ( offer == null ) {</span>
 <span class="nc" id="L44">            return null;</span>
         }
 
-<span class="nc" id="L47">        Long id = null;</span>
-<span class="nc" id="L48">        Long advertiserId = null;</span>
-<span class="nc" id="L49">        String title = null;</span>
-<span class="nc" id="L50">        String description = null;</span>
-<span class="nc" id="L51">        String landingUrl = null;</span>
-<span class="nc" id="L52">        Niche niche = null;</span>
-<span class="nc" id="L53">        Set&lt;String&gt; tags = null;</span>
-<span class="nc" id="L54">        LocalDateTime createdAt = null;</span>
+<span class="fc" id="L47">        Long id = null;</span>
+<span class="fc" id="L48">        Long advertiserId = null;</span>
+<span class="fc" id="L49">        String title = null;</span>
+<span class="fc" id="L50">        String description = null;</span>
+<span class="fc" id="L51">        String landingUrl = null;</span>
+<span class="fc" id="L52">        Niche niche = null;</span>
+<span class="fc" id="L53">        Set&lt;String&gt; tags = null;</span>
+<span class="fc" id="L54">        LocalDateTime createdAt = null;</span>
 
-<span class="nc" id="L56">        id = offer.getId();</span>
-<span class="nc" id="L57">        advertiserId = offer.getAdvertiserId();</span>
-<span class="nc" id="L58">        title = offer.getTitle();</span>
-<span class="nc" id="L59">        description = offer.getDescription();</span>
-<span class="nc" id="L60">        landingUrl = offer.getLandingUrl();</span>
-<span class="nc" id="L61">        niche = offer.getNiche();</span>
-<span class="nc" id="L62">        tags = tagSetToStringSet( offer.getTags() );</span>
-<span class="nc" id="L63">        createdAt = offer.getCreatedAt();</span>
+<span class="fc" id="L56">        id = offer.getId();</span>
+<span class="fc" id="L57">        advertiserId = offer.getAdvertiserId();</span>
+<span class="fc" id="L58">        title = offer.getTitle();</span>
+<span class="fc" id="L59">        description = offer.getDescription();</span>
+<span class="fc" id="L60">        landingUrl = offer.getLandingUrl();</span>
+<span class="fc" id="L61">        niche = offer.getNiche();</span>
+<span class="fc" id="L62">        tags = tagSetToStringSet( offer.getTags() );</span>
+<span class="fc" id="L63">        createdAt = offer.getCreatedAt();</span>
 
-<span class="nc" id="L65">        CreateOfferRes createOfferRes = new CreateOfferRes( id, advertiserId, title, description, landingUrl, niche, tags, createdAt );</span>
+<span class="fc" id="L65">        CreateOfferRes createOfferRes = new CreateOfferRes( id, advertiserId, title, description, landingUrl, niche, tags, createdAt );</span>
 
-<span class="nc" id="L67">        return createOfferRes;</span>
+<span class="fc" id="L67">        return createOfferRes;</span>
     }
 
     @Override
     public FindOfferRes toFindOfferRes(Offer offer) {
-<span class="nc bnc" id="L72" title="All 2 branches missed.">        if ( offer == null ) {</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if ( offer == null ) {</span>
 <span class="nc" id="L73">            return null;</span>
         }
 
-<span class="nc" id="L76">        Long id = null;</span>
-<span class="nc" id="L77">        Long advertiserId = null;</span>
-<span class="nc" id="L78">        String title = null;</span>
-<span class="nc" id="L79">        String description = null;</span>
-<span class="nc" id="L80">        String landingUrl = null;</span>
-<span class="nc" id="L81">        Niche niche = null;</span>
-<span class="nc" id="L82">        LocalDateTime createdAt = null;</span>
-<span class="nc" id="L83">        Set&lt;String&gt; tags = null;</span>
+<span class="fc" id="L76">        Long id = null;</span>
+<span class="fc" id="L77">        Long advertiserId = null;</span>
+<span class="fc" id="L78">        String title = null;</span>
+<span class="fc" id="L79">        String description = null;</span>
+<span class="fc" id="L80">        String landingUrl = null;</span>
+<span class="fc" id="L81">        Niche niche = null;</span>
+<span class="fc" id="L82">        LocalDateTime createdAt = null;</span>
+<span class="fc" id="L83">        Set&lt;String&gt; tags = null;</span>
 
-<span class="nc" id="L85">        id = offer.getId();</span>
-<span class="nc" id="L86">        advertiserId = offer.getAdvertiserId();</span>
-<span class="nc" id="L87">        title = offer.getTitle();</span>
-<span class="nc" id="L88">        description = offer.getDescription();</span>
-<span class="nc" id="L89">        landingUrl = offer.getLandingUrl();</span>
-<span class="nc" id="L90">        niche = offer.getNiche();</span>
-<span class="nc" id="L91">        createdAt = offer.getCreatedAt();</span>
-<span class="nc" id="L92">        tags = tagSetToStringSet( offer.getTags() );</span>
+<span class="fc" id="L85">        id = offer.getId();</span>
+<span class="fc" id="L86">        advertiserId = offer.getAdvertiserId();</span>
+<span class="fc" id="L87">        title = offer.getTitle();</span>
+<span class="fc" id="L88">        description = offer.getDescription();</span>
+<span class="fc" id="L89">        landingUrl = offer.getLandingUrl();</span>
+<span class="fc" id="L90">        niche = offer.getNiche();</span>
+<span class="fc" id="L91">        createdAt = offer.getCreatedAt();</span>
+<span class="fc" id="L92">        tags = tagSetToStringSet( offer.getTags() );</span>
 
-<span class="nc" id="L94">        FindOfferRes findOfferRes = new FindOfferRes( id, advertiserId, title, description, landingUrl, niche, createdAt, tags );</span>
+<span class="fc" id="L94">        FindOfferRes findOfferRes = new FindOfferRes( id, advertiserId, title, description, landingUrl, niche, createdAt, tags );</span>
 
-<span class="nc" id="L96">        return findOfferRes;</span>
+<span class="fc" id="L96">        return findOfferRes;</span>
     }
 
     @Override
@@ -124,16 +124,16 @@ import org.springframework.stereotype.Component;
     }
 
     protected Set&lt;String&gt; tagSetToStringSet(Set&lt;Tag&gt; set) {
-<span class="nc bnc" id="L127" title="All 2 branches missed.">        if ( set == null ) {</span>
+<span class="pc bpc" id="L127" title="1 of 2 branches missed.">        if ( set == null ) {</span>
 <span class="nc" id="L128">            return null;</span>
         }
 
-<span class="nc" id="L131">        Set&lt;String&gt; set1 = new LinkedHashSet&lt;String&gt;( Math.max( (int) ( set.size() / .75f ) + 1, 16 ) );</span>
-<span class="nc bnc" id="L132" title="All 2 branches missed.">        for ( Tag tag : set ) {</span>
-<span class="nc" id="L133">            set1.add( map( tag ) );</span>
-<span class="nc" id="L134">        }</span>
+<span class="fc" id="L131">        Set&lt;String&gt; set1 = new LinkedHashSet&lt;String&gt;( Math.max( (int) ( set.size() / .75f ) + 1, 16 ) );</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">        for ( Tag tag : set ) {</span>
+<span class="fc" id="L133">            set1.add( map( tag ) );</span>
+<span class="fc" id="L134">        }</span>
 
-<span class="nc" id="L136">        return set1;</span>
+<span class="fc" id="L136">        return set1;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

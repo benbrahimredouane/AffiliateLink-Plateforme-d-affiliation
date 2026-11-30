@@ -24,9 +24,9 @@ public class AdminProfileController {
    @PatchMapping(&quot;/profiles/{id}/status&quot;)
     ResponseEntity&lt;?&gt; changeStatus(@PathVariable(&quot;id&quot;) Long id ,@Valid @RequestBody ChangeStatusReq req){
 
-<span class="nc" id="L27">        ChangeStatusRes changeStatusRes = adminProfileService.changeStatus(id,req);</span>
+<span class="fc" id="L27">        ChangeStatusRes changeStatusRes = adminProfileService.changeStatus(id,req);</span>
 
-<span class="nc" id="L29">        return ResponseEntity.noContent().build();</span>
+<span class="fc" id="L29">        return ResponseEntity.noContent().build();</span>
 
    }
 

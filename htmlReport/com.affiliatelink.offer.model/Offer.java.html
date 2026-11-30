@@ -59,10 +59,10 @@ public class Offer {
 
     @PrePersist
     protected void onCreate(){
-<span class="nc bnc" id="L62" title="All 2 branches missed.">        if(createdAt == null){</span>
-<span class="nc" id="L63">            createdAt = LocalDateTime.now();</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if(createdAt == null){</span>
+<span class="fc" id="L63">            createdAt = LocalDateTime.now();</span>
         }
-<span class="nc" id="L65">    }</span>
+<span class="fc" id="L65">    }</span>
     public void addTag(Tag tag) {
 <span class="fc" id="L67">        tags.add(tag);</span>
 <span class="fc" id="L68">    }</span>

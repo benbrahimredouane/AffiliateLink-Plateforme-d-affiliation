@@ -34,13 +34,13 @@ public abstract class Profile {
 
     @PrePersist
     protected void onCreate(){
-<span class="nc bnc" id="L37" title="All 2 branches missed.">        if(createdAt == null){</span>
-<span class="nc" id="L38">            createdAt = LocalDateTime.now();</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if(createdAt == null){</span>
+<span class="fc" id="L38">            createdAt = LocalDateTime.now();</span>
         }
-<span class="nc" id="L40">    }</span>
+<span class="fc" id="L40">    }</span>
 
     public void changeStatus(Status newStatus){
-<span class="pc bpc" id="L43" title="2 of 12 branches missed.">        boolean allowed = (this.status == Status.PENDING &amp;&amp; newStatus == Status.ACTIVE)</span>
+<span class="fc bfc" id="L43" title="All 12 branches covered.">        boolean allowed = (this.status == Status.PENDING &amp;&amp; newStatus == Status.ACTIVE)</span>
                           || (this.status == Status.ACTIVE &amp;&amp; newStatus ==Status.SUSPENDED)
                           || (this.status == Status.SUSPENDED &amp;&amp; newStatus == Status.ACTIVE);
 

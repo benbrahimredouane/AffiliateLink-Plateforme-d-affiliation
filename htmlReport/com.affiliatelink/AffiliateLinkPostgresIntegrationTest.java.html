@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AffiliateLinkPostgresIntegrationTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink</a> &gt; <span class="el_source">AffiliateLinkPostgresIntegrationTest.java</span></div><h1>AffiliateLinkPostgresIntegrationTest.java</h1><pre class="source lang-java linenums">
+package com.affiliatelink;
+
+import com.affiliatelink.offer.dto.CreateCampaignReq;
+import com.affiliatelink.offer.dto.CreateOfferReq;
+import com.affiliatelink.offer.model.*;
+import com.affiliatelink.offer.repository.*;
+import com.affiliatelink.offer.service.CampaignServiceImp;
+import com.affiliatelink.offer.service.OfferServiceImp;
+import com.affiliatelink.profile.model.AdvertiserProfile;
+import com.affiliatelink.profile.model.PublisherProfile;
+import com.affiliatelink.profile.model.Status;
+import com.affiliatelink.profile.repository.AdvertiserProfileRepository;
+import com.affiliatelink.profile.repository.ProfileRepository;
+import com.affiliatelink.profile.repository.PublisherProfileRepository;
+
+import jakarta.persistence.EntityManager;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
+
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.springframework.dao.DataIntegrityViolationException;
+
+@SpringBootTest
+@Testcontainers
+@Transactional
+<span class="fc" id="L44">class AffiliateLinkPostgresIntegrationTest {</span>
+
+    @Container
+<span class="fc" id="L47">    static final PostgreSQLContainer postgres =</span>
+            new PostgreSQLContainer(&quot;postgres:16-alpine&quot;);
+
+    @DynamicPropertySource
+    static void configureDatabase(DynamicPropertyRegistry registry) {
+<span class="fc" id="L52">        registry.add(&quot;spring.datasource.url&quot;, postgres::getJdbcUrl);</span>
+<span class="fc" id="L53">        registry.add(&quot;spring.datasource.username&quot;, postgres::getUsername);</span>
+<span class="fc" id="L54">        registry.add(&quot;spring.datasource.password&quot;, postgres::getPassword);</span>
+<span class="fc" id="L55">    }</span>
+
+    @Autowired
+    private OfferRepository offerRepository;
+
+    @Autowired
+    private CampaignRepository campaignRepository;
+
+    @Autowired
+    private TagRepository tagRepository;
+
+    @Autowired
+    private ProfileRepository profileRepository;
+
+    @Autowired
+    private AdvertiserProfileRepository advertiserRepository;
+
+    @Autowired
+    private PublisherProfileRepository publisherRepository;
+
+    @Autowired
+    private OfferServiceImp offerService;
+
+    @Autowired
+    private CampaignServiceImp campaignService;
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+
+
+
+    @Test
+    void shouldRunFlywayMigrations() {
+<span class="fc" id="L92">        Integer migrationCount = jdbcTemplate.queryForObject(</span>
+                &quot;SELECT COUNT(*) FROM flyway_schema_history WHERE success = true&quot;,
+                Integer.class
+        );
+
+<span class="fc" id="L97">        assertThat(migrationCount).isGreaterThanOrEqualTo(5);</span>
+<span class="fc" id="L98">    }</span>
+
+
+
+
+    @Test
+    void shouldInsertTagOnlyOnce() {
+<span class="fc" id="L105">        tagRepository.insertIfNotExists(&quot;java&quot;);</span>
+<span class="fc" id="L106">        tagRepository.insertIfNotExists(&quot;java&quot;);</span>
+
+<span class="fc" id="L108">        assertThat(tagRepository.count()).isEqualTo(1);</span>
+<span class="fc" id="L109">        assertThat(tagRepository.findByName(&quot;java&quot;)).isPresent();</span>
+<span class="fc" id="L110">    }</span>
+
+
+
+
+    @Test
+    void shouldSaveOfferAndFindItUsingSpecifications() {
+<span class="fc" id="L117">        Tag java = tagRepository.saveAndFlush(new Tag(&quot;java&quot;));</span>
+
+<span class="fc" id="L119">        Offer offer = createOffer(10L, &quot;Spring Boot course&quot;, Niche.TECH);</span>
+<span class="fc" id="L120">        offer.addTag(java);</span>
+
+<span class="fc" id="L122">        Offer saved = offerRepository.saveAndFlush(offer);</span>
+
+<span class="fc" id="L124">        entityManager.clear();</span>
+
+<span class="fc" id="L126">        Offer found = offerRepository.findById(saved.getId()).orElseThrow();</span>
+
+<span class="fc" id="L128">        assertThat(found.getTitle()).isEqualTo(&quot;Spring Boot course&quot;);</span>
+<span class="fc" id="L129">        assertThat(found.getTags())</span>
+<span class="fc" id="L130">                .extracting(Tag::getName)</span>
+<span class="fc" id="L131">                .contains(&quot;java&quot;);</span>
+
+<span class="fc" id="L133">        List&lt;Offer&gt; results = offerRepository.findAll(</span>
+<span class="fc" id="L134">                OfferSpecifications.hasNiche(Niche.TECH)</span>
+<span class="fc" id="L135">                        .and(OfferSpecifications.hasAdvertiser(10L))</span>
+<span class="fc" id="L136">                        .and(OfferSpecifications.hasTag(&quot; JAVA &quot;))</span>
+<span class="fc" id="L137">                        .and(OfferSpecifications.titleContains(&quot;spring&quot;))</span>
+        );
+
+<span class="fc" id="L140">        assertThat(results).hasSize(1);</span>
+<span class="fc" id="L141">        assertThat(results.get(0).getId()).isEqualTo(saved.getId());</span>
+<span class="fc" id="L142">    }</span>
+
+    @Test
+    void shouldIgnoreEmptySpecificationFilters() {
+<span class="fc" id="L146">        Offer offer = offerRepository.saveAndFlush(</span>
+<span class="fc" id="L147">                createOffer(20L, &quot;Another offer&quot;, Niche.GAMING)</span>
+        );
+
+<span class="fc" id="L150">        List&lt;Offer&gt; results = offerRepository.findAll(</span>
+<span class="fc" id="L151">                OfferSpecifications.hasNiche(null)</span>
+<span class="fc" id="L152">                        .and(OfferSpecifications.hasAdvertiser(null))</span>
+<span class="fc" id="L153">                        .and(OfferSpecifications.hasTag(&quot; &quot;))</span>
+<span class="fc" id="L154">                        .and(OfferSpecifications.titleContains(null))</span>
+        );
+
+<span class="fc" id="L157">        assertThat(results)</span>
+<span class="fc" id="L158">                .extracting(Offer::getId)</span>
+<span class="fc" id="L159">                .contains(offer.getId());</span>
+<span class="fc" id="L160">    }</span>
+
+
+
+
+    @Test
+    void shouldFindCampaignsByStatusAndAdvertiser() {
+<span class="fc" id="L167">        Offer offer = offerRepository.saveAndFlush(</span>
+<span class="fc" id="L168">                createOffer(30L, &quot;Campaign offer&quot;, Niche.TECH)</span>
+        );
+
+<span class="fc" id="L171">        Campaign active = createCampaign(&quot;Active campaign&quot;);</span>
+<span class="fc" id="L172">        Campaign draft = createCampaign(&quot;Draft campaign&quot;);</span>
+
+<span class="fc" id="L174">        offer.addCampaign(active);</span>
+<span class="fc" id="L175">        offer.addCampaign(draft);</span>
+
+<span class="fc" id="L177">        active.changeStatus(CampaignStatus.ACTIVE);</span>
+
+<span class="fc" id="L179">        campaignRepository.saveAndFlush(active);</span>
+<span class="fc" id="L180">        campaignRepository.saveAndFlush(draft);</span>
+
+<span class="fc" id="L182">        entityManager.flush();</span>
+<span class="fc" id="L183">        entityManager.clear();</span>
+
+<span class="fc" id="L185">        assertThat(campaignRepository.findByCampaignStatus(CampaignStatus.ACTIVE))</span>
+<span class="fc" id="L186">                .hasSize(1);</span>
+
+<span class="fc" id="L188">        assertThat(campaignRepository</span>
+<span class="fc" id="L189">                .findByOfferIdAndCampaignStatusAndIdNot(</span>
+<span class="fc" id="L190">                        offer.getId(),</span>
+                        CampaignStatus.ACTIVE,
+<span class="fc" id="L192">                        draft.getId()</span>
+                ))
+<span class="fc" id="L194">                .hasSize(1);</span>
+
+<span class="fc" id="L196">        assertThat(campaignRepository</span>
+<span class="fc" id="L197">                .findByOfferAdvertiserIdAndCampaignStatus(</span>
+<span class="fc" id="L198">                        30L,</span>
+                        CampaignStatus.ACTIVE
+                ))
+<span class="fc" id="L201">                .hasSize(1);</span>
+<span class="fc" id="L202">    }</span>
+
+
+
+
+    @Test
+    void shouldRejectTwoActiveCampaignsForTheSameOffer() {
+<span class="fc" id="L209">        Offer offer = offerRepository.saveAndFlush(</span>
+<span class="fc" id="L210">                createOffer(40L, &quot;Unique campaign offer&quot;, Niche.TECH)</span>
+        );
+
+<span class="fc" id="L213">        Campaign first = createCampaign(&quot;First campaign&quot;);</span>
+<span class="fc" id="L214">        Campaign second = createCampaign(&quot;Second campaign&quot;);</span>
+
+<span class="fc" id="L216">        offer.addCampaign(first);</span>
+<span class="fc" id="L217">        offer.addCampaign(second);</span>
+
+<span class="fc" id="L219">        first.changeStatus(CampaignStatus.ACTIVE);</span>
+<span class="fc" id="L220">        second.changeStatus(CampaignStatus.ACTIVE);</span>
+
+<span class="fc" id="L222">        campaignRepository.saveAndFlush(first);</span>
+
+<span class="fc" id="L224">        assertThatThrownBy(() -&gt;</span>
+<span class="nc" id="L225">                campaignRepository.saveAndFlush(second)</span>
+<span class="fc" id="L226">        ).isInstanceOf(DataIntegrityViolationException.class);</span>
+<span class="fc" id="L227">    }</span>
+
+
+
+
+    @Test
+    void shouldRejectZeroPercentPayoutAtDatabaseLevel() {
+<span class="fc" id="L234">        Offer offer = offerRepository.saveAndFlush(</span>
+<span class="fc" id="L235">                createOffer(50L, &quot;Payout offer&quot;, Niche.TECH)</span>
+        );
+
+<span class="fc" id="L238">        Campaign campaign = new Campaign(</span>
+                &quot;Invalid payout&quot;,
+<span class="fc" id="L240">                LocalDate.now(),</span>
+<span class="fc" id="L241">                LocalDate.now().plusDays(10),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPA_PERCENT,
+                BigDecimal.ZERO
+        );
+
+<span class="fc" id="L247">        offer.addCampaign(campaign);</span>
+
+<span class="fc" id="L249">        assertThatThrownBy(() -&gt;</span>
+<span class="nc" id="L250">                campaignRepository.saveAndFlush(campaign)</span>
+<span class="fc" id="L251">        ).isInstanceOf(DataIntegrityViolationException.class);</span>
+<span class="fc" id="L252">    }</span>
+
+
+
+
+    @Test
+    void shouldPersistAdvertiserAndFindItThroughProfileRepository() {
+<span class="fc" id="L259">        AdvertiserProfile advertiser = new AdvertiserProfile();</span>
+
+<span class="fc" id="L261">        advertiser.setEmail(&quot;advertiser@test.com&quot;);</span>
+<span class="fc" id="L262">        advertiser.setCompanyName(&quot;Test company&quot;);</span>
+<span class="fc" id="L263">        advertiser.setSector(&quot;TECH&quot;);</span>
+<span class="fc" id="L264">        advertiser.setWebsite(&quot;https://example.com&quot;);</span>
+
+<span class="fc" id="L266">        advertiser.changeStatus(Status.ACTIVE);</span>
+
+<span class="fc" id="L268">        AdvertiserProfile saved =</span>
+<span class="fc" id="L269">                advertiserRepository.saveAndFlush(advertiser);</span>
+
+<span class="fc" id="L271">        assertThat(profileRepository.existsByemail(saved.getEmail()))</span>
+<span class="fc" id="L272">                .isTrue();</span>
+
+<span class="fc" id="L274">        assertThat(advertiserRepository.findById(saved.getId()))</span>
+<span class="fc" id="L275">                .isPresent();</span>
+<span class="fc" id="L276">    }</span>
+
+    @Test
+    void shouldPersistPublisherAndFindItThroughProfileRepository() {
+<span class="fc" id="L280">        PublisherProfile publisher = new PublisherProfile();</span>
+
+<span class="fc" id="L282">        publisher.setEmail(&quot;publisher@test.com&quot;);</span>
+<span class="fc" id="L283">        publisher.setFirstName(&quot;Redouane&quot;);</span>
+<span class="fc" id="L284">        publisher.setLastName(&quot;Benbrahim&quot;);</span>
+<span class="fc" id="L285">        publisher.setNiche(com.affiliatelink.profile.model.Niche.TECH);</span>
+<span class="fc" id="L286">        publisher.setBio(&quot;Java developer&quot;);</span>
+<span class="fc" id="L287">        publisher.setCountry(&quot;Morocco&quot;);</span>
+
+<span class="fc" id="L289">        PublisherProfile saved =</span>
+<span class="fc" id="L290">                publisherRepository.saveAndFlush(publisher);</span>
+
+<span class="fc" id="L292">        assertThat(profileRepository.existsByemail(saved.getEmail()))</span>
+<span class="fc" id="L293">                .isTrue();</span>
+
+<span class="fc" id="L295">        assertThat(publisherRepository.findById(saved.getId()))</span>
+<span class="fc" id="L296">                .isPresent();</span>
+<span class="fc" id="L297">    }</span>
+
+
+
+
+    @Test
+    void shouldCreateOfferAndCampaignWithRealDatabase() {
+<span class="fc" id="L304">        AdvertiserProfile advertiser = new AdvertiserProfile();</span>
+
+<span class="fc" id="L306">        advertiser.setEmail(&quot;active@test.com&quot;);</span>
+<span class="fc" id="L307">        advertiser.setCompanyName(&quot;Active company&quot;);</span>
+<span class="fc" id="L308">        advertiser.setSector(&quot;TECH&quot;);</span>
+<span class="fc" id="L309">        advertiser.setWebsite(&quot;https://example.com&quot;);</span>
+<span class="fc" id="L310">        advertiser.changeStatus(Status.ACTIVE);</span>
+
+<span class="fc" id="L312">        advertiser = advertiserRepository.saveAndFlush(advertiser);</span>
+
+<span class="fc" id="L314">        CreateOfferReq offerReq = new CreateOfferReq(</span>
+<span class="fc" id="L315">                advertiser.getId(),</span>
+                &quot;Java course&quot;,
+                &quot;Learn Java and Spring&quot;,
+                &quot;https://example.com&quot;,
+                Niche.TECH,
+<span class="fc" id="L320">                Set.of(&quot;Java&quot;, &quot;Spring&quot;)</span>
+        );
+
+<span class="fc" id="L323">        var createdOffer = offerService.createOffer(offerReq);</span>
+
+<span class="fc" id="L325">        assertThat(createdOffer.id()).isNotNull();</span>
+<span class="fc" id="L326">        assertThat(createdOffer.tags())</span>
+<span class="fc" id="L327">                .containsExactlyInAnyOrder(&quot;java&quot;, &quot;spring&quot;);</span>
+
+<span class="fc" id="L329">        CreateCampaignReq campaignReq = new CreateCampaignReq(</span>
+                &quot;Summer campaign&quot;,
+<span class="fc" id="L331">                LocalDate.now(),</span>
+<span class="fc" id="L332">                LocalDate.now().plusDays(20),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPC,
+                new BigDecimal(&quot;5&quot;)
+        );
+
+<span class="fc" id="L338">        var createdCampaign = campaignService.createCampaign(</span>
+<span class="fc" id="L339">                createdOffer.id(),</span>
+                campaignReq
+        );
+
+<span class="fc" id="L343">        assertThat(createdCampaign.id()).isNotNull();</span>
+<span class="fc" id="L344">        assertThat(createdCampaign.status())</span>
+<span class="fc" id="L345">                .isEqualTo(CampaignStatus.DRAFT);</span>
+
+<span class="fc" id="L347">        campaignService.changeStatus(</span>
+<span class="fc" id="L348">                createdCampaign.id(),</span>
+                CampaignStatus.ACTIVE
+        );
+
+<span class="fc" id="L352">        Campaign savedCampaign = campaignRepository</span>
+<span class="fc" id="L353">                .findById(createdCampaign.id())</span>
+<span class="fc" id="L354">                .orElseThrow();</span>
+
+<span class="fc" id="L356">        assertThat(savedCampaign.getCampaignStatus())</span>
+<span class="fc" id="L357">                .isEqualTo(CampaignStatus.ACTIVE);</span>
+<span class="fc" id="L358">    }</span>
+
+
+
+
+    private Offer createOffer(
+            Long advertiserId,
+            String title,
+            Niche niche
+    ) {
+<span class="fc" id="L368">        Offer offer = new Offer();</span>
+
+<span class="fc" id="L370">        offer.setAdvertiserId(advertiserId);</span>
+<span class="fc" id="L371">        offer.setTitle(title);</span>
+<span class="fc" id="L372">        offer.setDescription(&quot;Integration test description&quot;);</span>
+<span class="fc" id="L373">        offer.setLandingUrl(&quot;https://example.com&quot;);</span>
+<span class="fc" id="L374">        offer.setNiche(niche);</span>
+
+<span class="fc" id="L376">        return offer;</span>
+    }
+
+    private Campaign createCampaign(String name) {
+<span class="fc" id="L380">        return new Campaign(</span>
+                name,
+<span class="fc" id="L382">                LocalDate.now(),</span>
+<span class="fc" id="L383">                LocalDate.now().plusDays(10),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPC,
+                new BigDecimal(&quot;5&quot;)
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

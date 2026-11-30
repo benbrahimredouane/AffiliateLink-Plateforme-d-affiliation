@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
-    date = &quot;2026-11-15T04:04:03+0100&quot;,
+    date = &quot;2026-11-15T18:55:23+0100&quot;,
     comments = &quot;version: 1.6.3, compiler: javac, environment: Java 17.0.12 (Oracle Corporation)&quot;
 )
 @Component
@@ -21,66 +21,66 @@ import org.springframework.stereotype.Component;
 
     @Override
     public Campaign toEntity(CreateCampaignReq req) {
-<span class="nc bnc" id="L24" title="All 2 branches missed.">        if ( req == null ) {</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if ( req == null ) {</span>
 <span class="nc" id="L25">            return null;</span>
         }
 
-<span class="nc" id="L28">        String name = null;</span>
-<span class="nc" id="L29">        LocalDate startDate = null;</span>
-<span class="nc" id="L30">        LocalDate endDate = null;</span>
-<span class="nc" id="L31">        BigDecimal budget = null;</span>
-<span class="nc" id="L32">        PayoutModel payoutModel = null;</span>
-<span class="nc" id="L33">        BigDecimal payoutValue = null;</span>
+<span class="fc" id="L28">        String name = null;</span>
+<span class="fc" id="L29">        LocalDate startDate = null;</span>
+<span class="fc" id="L30">        LocalDate endDate = null;</span>
+<span class="fc" id="L31">        BigDecimal budget = null;</span>
+<span class="fc" id="L32">        PayoutModel payoutModel = null;</span>
+<span class="fc" id="L33">        BigDecimal payoutValue = null;</span>
 
-<span class="nc" id="L35">        name = req.name();</span>
-<span class="nc" id="L36">        startDate = req.startDate();</span>
-<span class="nc" id="L37">        endDate = req.endDate();</span>
-<span class="nc" id="L38">        budget = req.budget();</span>
-<span class="nc" id="L39">        payoutModel = req.payoutModel();</span>
-<span class="nc" id="L40">        payoutValue = req.payoutValue();</span>
+<span class="fc" id="L35">        name = req.name();</span>
+<span class="fc" id="L36">        startDate = req.startDate();</span>
+<span class="fc" id="L37">        endDate = req.endDate();</span>
+<span class="fc" id="L38">        budget = req.budget();</span>
+<span class="fc" id="L39">        payoutModel = req.payoutModel();</span>
+<span class="fc" id="L40">        payoutValue = req.payoutValue();</span>
 
-<span class="nc" id="L42">        Campaign campaign = new Campaign( name, startDate, endDate, budget, payoutModel, payoutValue );</span>
+<span class="fc" id="L42">        Campaign campaign = new Campaign( name, startDate, endDate, budget, payoutModel, payoutValue );</span>
 
-<span class="nc" id="L44">        return campaign;</span>
+<span class="fc" id="L44">        return campaign;</span>
     }
 
     @Override
     public CreateCampaignRes toRes(Campaign campaign) {
-<span class="nc bnc" id="L49" title="All 2 branches missed.">        if ( campaign == null ) {</span>
+<span class="pc bpc" id="L49" title="1 of 2 branches missed.">        if ( campaign == null ) {</span>
 <span class="nc" id="L50">            return null;</span>
         }
 
-<span class="nc" id="L53">        Long offerId = null;</span>
-<span class="nc" id="L54">        CampaignStatus status = null;</span>
-<span class="nc" id="L55">        Long id = null;</span>
-<span class="nc" id="L56">        String name = null;</span>
-<span class="nc" id="L57">        LocalDate startDate = null;</span>
-<span class="nc" id="L58">        LocalDate endDate = null;</span>
-<span class="nc" id="L59">        BigDecimal budget = null;</span>
-<span class="nc" id="L60">        PayoutModel payoutModel = null;</span>
-<span class="nc" id="L61">        BigDecimal payoutValue = null;</span>
+<span class="fc" id="L53">        Long offerId = null;</span>
+<span class="fc" id="L54">        CampaignStatus status = null;</span>
+<span class="fc" id="L55">        Long id = null;</span>
+<span class="fc" id="L56">        String name = null;</span>
+<span class="fc" id="L57">        LocalDate startDate = null;</span>
+<span class="fc" id="L58">        LocalDate endDate = null;</span>
+<span class="fc" id="L59">        BigDecimal budget = null;</span>
+<span class="fc" id="L60">        PayoutModel payoutModel = null;</span>
+<span class="fc" id="L61">        BigDecimal payoutValue = null;</span>
 
-<span class="nc" id="L63">        offerId = campaignOfferId( campaign );</span>
-<span class="nc" id="L64">        status = campaign.getCampaignStatus();</span>
-<span class="nc" id="L65">        id = campaign.getId();</span>
-<span class="nc" id="L66">        name = campaign.getName();</span>
-<span class="nc" id="L67">        startDate = campaign.getStartDate();</span>
-<span class="nc" id="L68">        endDate = campaign.getEndDate();</span>
-<span class="nc" id="L69">        budget = campaign.getBudget();</span>
-<span class="nc" id="L70">        payoutModel = campaign.getPayoutModel();</span>
-<span class="nc" id="L71">        payoutValue = campaign.getPayoutValue();</span>
+<span class="fc" id="L63">        offerId = campaignOfferId( campaign );</span>
+<span class="fc" id="L64">        status = campaign.getCampaignStatus();</span>
+<span class="fc" id="L65">        id = campaign.getId();</span>
+<span class="fc" id="L66">        name = campaign.getName();</span>
+<span class="fc" id="L67">        startDate = campaign.getStartDate();</span>
+<span class="fc" id="L68">        endDate = campaign.getEndDate();</span>
+<span class="fc" id="L69">        budget = campaign.getBudget();</span>
+<span class="fc" id="L70">        payoutModel = campaign.getPayoutModel();</span>
+<span class="fc" id="L71">        payoutValue = campaign.getPayoutValue();</span>
 
-<span class="nc" id="L73">        CreateCampaignRes createCampaignRes = new CreateCampaignRes( id, offerId, name, startDate, endDate, budget, payoutModel, payoutValue, status );</span>
+<span class="fc" id="L73">        CreateCampaignRes createCampaignRes = new CreateCampaignRes( id, offerId, name, startDate, endDate, budget, payoutModel, payoutValue, status );</span>
 
-<span class="nc" id="L75">        return createCampaignRes;</span>
+<span class="fc" id="L75">        return createCampaignRes;</span>
     }
 
     private Long campaignOfferId(Campaign campaign) {
-<span class="nc" id="L79">        Offer offer = campaign.getOffer();</span>
-<span class="nc bnc" id="L80" title="All 2 branches missed.">        if ( offer == null ) {</span>
+<span class="fc" id="L79">        Offer offer = campaign.getOffer();</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if ( offer == null ) {</span>
 <span class="nc" id="L81">            return null;</span>
         }
-<span class="nc" id="L83">        return offer.getId();</span>
+<span class="fc" id="L83">        return offer.getId();</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CampaignControllerTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.controller</a> &gt; <span class="el_source">CampaignControllerTest.java</span></div><h1>CampaignControllerTest.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.controller;
+
+import com.affiliatelink.offer.dto.*;
+import com.affiliatelink.offer.model.CampaignStatus;
+import com.affiliatelink.offer.model.PayoutModel;
+import com.affiliatelink.offer.service.CampaignService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(CampaignController.class)
+<span class="fc" id="L24">class CampaignControllerTest {</span>
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private CampaignService campaignService;
+
+    @Test
+    void shouldCreateCampaignAndReturn201() throws Exception {
+<span class="fc" id="L34">        CreateCampaignRes response = new CreateCampaignRes(</span>
+<span class="fc" id="L35">                1L, 10L, &quot;Summer campaign&quot;,</span>
+<span class="fc" id="L36">                LocalDate.now(), LocalDate.now().plusDays(10),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPC,
+                new BigDecimal(&quot;5&quot;),
+                CampaignStatus.DRAFT
+        );
+
+<span class="fc" id="L43">        when(campaignService.createCampaign(</span>
+<span class="fc" id="L44">                eq(10L), any(CreateCampaignReq.class)</span>
+<span class="fc" id="L45">        )).thenReturn(response);</span>
+
+<span class="fc" id="L47">        mockMvc.perform(post(&quot;/api/offres/10/campaigns&quot;)</span>
+<span class="fc" id="L48">                        .contentType(APPLICATION_JSON)</span>
+<span class="fc" id="L49">                        .content(&quot;&quot;&quot;</span>
+                                {
+                                  &quot;name&quot;: &quot;Summer campaign&quot;,
+                                  &quot;startDate&quot;: &quot;2026-11-15&quot;,
+                                  &quot;endDate&quot;: &quot;2026-12-15&quot;,
+                                  &quot;budget&quot;: 1000,
+                                  &quot;payoutModel&quot;: &quot;CPC&quot;,
+                                  &quot;payoutValue&quot;: 5
+                                }
+                                &quot;&quot;&quot;))
+<span class="fc" id="L59">                .andExpect(status().isCreated())</span>
+<span class="fc" id="L60">                .andExpect(jsonPath(&quot;$.id&quot;).value(1))</span>
+<span class="fc" id="L61">                .andExpect(jsonPath(&quot;$.status&quot;).value(&quot;DRAFT&quot;));</span>
+
+<span class="fc" id="L63">        verify(campaignService).createCampaign(</span>
+<span class="fc" id="L64">                eq(10L), any(CreateCampaignReq.class)</span>
+        );
+<span class="fc" id="L66">    }</span>
+
+    @Test
+    void shouldRejectInvalidCampaignRequest() throws Exception {
+<span class="fc" id="L70">        mockMvc.perform(post(&quot;/api/offres/10/campaigns&quot;)</span>
+<span class="fc" id="L71">                        .contentType(APPLICATION_JSON)</span>
+<span class="fc" id="L72">                        .content(&quot;&quot;&quot;</span>
+                                {
+                                  &quot;name&quot;: &quot;&quot;,
+                                  &quot;startDate&quot;: null,
+                                  &quot;endDate&quot;: null,
+                                  &quot;budget&quot;: 0,
+                                  &quot;payoutModel&quot;: null,
+                                  &quot;payoutValue&quot;: 0
+                                }
+                                &quot;&quot;&quot;))
+<span class="fc" id="L82">                .andExpect(status().isBadRequest());</span>
+
+<span class="fc" id="L84">        verifyNoInteractions(campaignService);</span>
+<span class="fc" id="L85">    }</span>
+
+    @Test
+    void shouldFindCampaignsByStatus() throws Exception {
+<span class="fc" id="L89">        when(campaignService.findByStatus(CampaignStatus.ACTIVE))</span>
+<span class="fc" id="L90">                .thenReturn(List.of());</span>
+
+<span class="fc" id="L92">        mockMvc.perform(get(&quot;/api/campaigns&quot;)</span>
+<span class="fc" id="L93">                        .param(&quot;status&quot;, &quot;ACTIVE&quot;))</span>
+<span class="fc" id="L94">                .andExpect(status().isOk());</span>
+
+<span class="fc" id="L96">        verify(campaignService).findByStatus(CampaignStatus.ACTIVE);</span>
+<span class="fc" id="L97">    }</span>
+
+    @Test
+    void shouldChangeCampaignStatusAndReturn204() throws Exception {
+<span class="fc" id="L101">        doNothing().when(campaignService)</span>
+<span class="fc" id="L102">                .changeStatus(1L, CampaignStatus.ACTIVE);</span>
+
+<span class="fc" id="L104">        mockMvc.perform(patch(&quot;/api/campaigns/1/status&quot;)</span>
+<span class="fc" id="L105">                        .contentType(APPLICATION_JSON)</span>
+<span class="fc" id="L106">                        .content(&quot;&quot;&quot;</span>
+                                {
+                                  &quot;status&quot;: &quot;ACTIVE&quot;
+                                }
+                                &quot;&quot;&quot;))
+<span class="fc" id="L111">                .andExpect(status().isNoContent());</span>
+
+<span class="fc" id="L113">        verify(campaignService)</span>
+<span class="fc" id="L114">                .changeStatus(1L, CampaignStatus.ACTIVE);</span>
+<span class="fc" id="L115">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

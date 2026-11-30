@@ -25,8 +25,8 @@ class AdvertiserProfileController {
 
     @PostMapping(&quot;/advertisers&quot;)
     CreateAdvertiserRes createAdvertiser(@Valid @RequestBody CreateAdvertiserReq req){
-<span class="nc" id="L28">         CreateAdvertiserRes createAdvertiserRes = advertiserProfileService.createAdvertiser(req);</span>
-<span class="nc" id="L29">         return createAdvertiserRes;</span>
+<span class="fc" id="L28">         CreateAdvertiserRes createAdvertiserRes = advertiserProfileService.createAdvertiser(req);</span>
+<span class="fc" id="L29">         return createAdvertiserRes;</span>
     }
 
     @GetMapping(&quot;/advertisers&quot;)

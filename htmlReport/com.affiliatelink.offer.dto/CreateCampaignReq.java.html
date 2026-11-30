@@ -17,7 +17,7 @@ import java.time.LocalDate;
 
     @AssertTrue(message = &quot;endDate must be after startDate&quot;)
     public boolean isEndDateAfterStartDate() {
-<span class="pc bpc" id="L20" title="2 of 6 branches missed.">        return startDate == null || endDate == null || endDate.isAfter(startDate);</span>
+<span class="pc bpc" id="L20" title="1 of 6 branches missed.">        return startDate == null || endDate == null || endDate.isAfter(startDate);</span>
     }
 
     @AssertTrue(message = &quot;for CPA_PERCENT, payoutValue must be between 0 and 100&quot;)

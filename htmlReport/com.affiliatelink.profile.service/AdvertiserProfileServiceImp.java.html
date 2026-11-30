@@ -63,12 +63,12 @@ public class AdvertiserProfileServiceImp implements AdvertiserProfileService {
 
     @Override
     public boolean isExisitsAndActive(Long id){
-<span class="nc" id="L66">        Optional&lt;AdvertiserProfile&gt; optionalAdvertiserProfile = advertiserProfileRepository.findById(id);</span>
-<span class="nc bnc" id="L67" title="All 2 branches missed.">        if(optionalAdvertiserProfile.isEmpty()){</span>
+<span class="fc" id="L66">        Optional&lt;AdvertiserProfile&gt; optionalAdvertiserProfile = advertiserProfileRepository.findById(id);</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">        if(optionalAdvertiserProfile.isEmpty()){</span>
 <span class="nc" id="L68">            return false;</span>
         }
-<span class="nc" id="L70">        AdvertiserProfile profile = optionalAdvertiserProfile.get();</span>
-<span class="nc bnc" id="L71" title="All 4 branches missed.">        return profile.getStatus() != Status.SUSPENDED &amp;&amp; profile.getStatus() != Status.PENDING;</span>
+<span class="fc" id="L70">        AdvertiserProfile profile = optionalAdvertiserProfile.get();</span>
+<span class="pc bpc" id="L71" title="2 of 4 branches missed.">        return profile.getStatus() != Status.SUSPENDED &amp;&amp; profile.getStatus() != Status.PENDING;</span>
 
 
     }

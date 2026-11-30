@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OfferMapperTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.offer.mapper</a> &gt; <span class="el_source">OfferMapperTest.java</span></div><h1>OfferMapperTest.java</h1><pre class="source lang-java linenums">package com.affiliatelink.offer.mapper;
+
+import com.affiliatelink.offer.dto.CreateOfferReq;
+import com.affiliatelink.offer.model.Niche;
+import com.affiliatelink.offer.model.Offer;
+import com.affiliatelink.offer.model.Tag;
+import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+<span class="fc" id="L14">class OfferMapperTest {</span>
+
+<span class="fc" id="L16">    private final OfferMapper mapper = Mappers.getMapper(OfferMapper.class);</span>
+
+    @Test
+    void shouldMapCreateOfferRequestToEntity() {
+<span class="fc" id="L20">        CreateOfferReq request = new CreateOfferReq(</span>
+<span class="fc" id="L21">                10L,</span>
+                &quot;Java course&quot;,
+                &quot;Learn Java&quot;,
+                &quot;https://example.com&quot;,
+                Niche.TECH,
+<span class="fc" id="L26">                Set.of(&quot;java&quot;)</span>
+        );
+
+<span class="fc" id="L29">        Offer offer = mapper.toEntity(request);</span>
+
+<span class="fc" id="L31">        assertThat(offer.getAdvertiserId()).isEqualTo(10L);</span>
+<span class="fc" id="L32">        assertThat(offer.getTitle()).isEqualTo(&quot;Java course&quot;);</span>
+<span class="fc" id="L33">        assertThat(offer.getDescription()).isEqualTo(&quot;Learn Java&quot;);</span>
+<span class="fc" id="L34">        assertThat(offer.getLandingUrl()).isEqualTo(&quot;https://example.com&quot;);</span>
+<span class="fc" id="L35">        assertThat(offer.getNiche()).isEqualTo(Niche.TECH);</span>
+
+        // These two properties are intentionally ignored in the mapper.
+<span class="fc" id="L38">        assertThat(offer.getTags()).isEmpty();</span>
+<span class="fc" id="L39">        assertThat(offer.getCampaigns()).isEmpty();</span>
+<span class="fc" id="L40">    }</span>
+
+    @Test
+    void shouldMapOfferEntityToFindOfferResponse() {
+<span class="fc" id="L44">        Offer offer = new Offer();</span>
+
+<span class="fc" id="L46">        offer.setId(1L);</span>
+<span class="fc" id="L47">        offer.setAdvertiserId(10L);</span>
+<span class="fc" id="L48">        offer.setTitle(&quot;Java course&quot;);</span>
+<span class="fc" id="L49">        offer.setDescription(&quot;Learn Java&quot;);</span>
+<span class="fc" id="L50">        offer.setLandingUrl(&quot;https://example.com&quot;);</span>
+<span class="fc" id="L51">        offer.setNiche(Niche.TECH);</span>
+
+<span class="fc" id="L53">        offer.addTag(new Tag(&quot;Java&quot;));</span>
+
+<span class="fc" id="L55">        var response = mapper.toFindOfferRes(offer);</span>
+
+<span class="fc" id="L57">        assertThat(response.id()).isEqualTo(1L);</span>
+<span class="fc" id="L58">        assertThat(response.advertiserId()).isEqualTo(10L);</span>
+<span class="fc" id="L59">        assertThat(response.title()).isEqualTo(&quot;Java course&quot;);</span>
+<span class="fc" id="L60">        assertThat(response.tags()).contains(&quot;java&quot;);</span>
+<span class="fc" id="L61">    }</span>
+
+    @Test
+    void shouldMapTagToItsName() {
+<span class="fc" id="L65">        Tag tag = new Tag(&quot;Spring&quot;);</span>
+
+<span class="fc" id="L67">        String result = mapper.map(tag);</span>
+
+<span class="fc" id="L69">        assertThat(result).isEqualTo(&quot;spring&quot;);</span>
+<span class="fc" id="L70">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -220,11 +220,42 @@ import static org.mockito.Mockito.*;
 <span class="fc" id="L220">        return offer;</span>
     }
 
-    private Campaign createCampaign() {
-<span class="fc" id="L224">        return new Campaign(</span>
+    @Test
+    void shouldFindCampaignsByStatus() {
+<span class="fc" id="L225">        Campaign campaign = createCampaign();</span>
+
+<span class="fc" id="L227">        CreateCampaignRes response = new CreateCampaignRes(</span>
+<span class="fc" id="L228">                1L,</span>
+<span class="fc" id="L229">                1L,</span>
                 &quot;Summer campaign&quot;,
-<span class="fc" id="L226">                LocalDate.now(),</span>
-<span class="fc" id="L227">                LocalDate.now().plusDays(10),</span>
+<span class="fc" id="L231">                LocalDate.now(),</span>
+<span class="fc" id="L232">                LocalDate.now().plusDays(10),</span>
+                new BigDecimal(&quot;1000&quot;),
+                PayoutModel.CPC,
+                new BigDecimal(&quot;5&quot;),
+                CampaignStatus.DRAFT
+        );
+
+<span class="fc" id="L239">        when(campaignRepository.findByCampaignStatus(CampaignStatus.DRAFT))</span>
+<span class="fc" id="L240">                .thenReturn(List.of(campaign));</span>
+
+<span class="fc" id="L242">        when(campaignMapper.toRes(campaign))</span>
+<span class="fc" id="L243">                .thenReturn(response);</span>
+
+<span class="fc" id="L245">        List&lt;CreateCampaignRes&gt; result =</span>
+<span class="fc" id="L246">                campaignService.findByStatus(CampaignStatus.DRAFT);</span>
+
+<span class="fc" id="L248">        assertThat(result).containsExactly(response);</span>
+
+<span class="fc" id="L250">        verify(campaignRepository).findByCampaignStatus(CampaignStatus.DRAFT);</span>
+<span class="fc" id="L251">    }</span>
+
+
+    private Campaign createCampaign() {
+<span class="fc" id="L255">        return new Campaign(</span>
+                &quot;Summer campaign&quot;,
+<span class="fc" id="L257">                LocalDate.now(),</span>
+<span class="fc" id="L258">                LocalDate.now().plusDays(10),</span>
                 new BigDecimal(&quot;1000&quot;),
                 PayoutModel.CPC,
                 new BigDecimal(&quot;5&quot;)
@@ -232,10 +263,10 @@ import static org.mockito.Mockito.*;
     }
 
     private CreateCampaignReq createRequest() {
-<span class="fc" id="L235">        return new CreateCampaignReq(</span>
+<span class="fc" id="L266">        return new CreateCampaignReq(</span>
                 &quot;Summer campaign&quot;,
-<span class="fc" id="L237">                LocalDate.now(),</span>
-<span class="fc" id="L238">                LocalDate.now().plusDays(10),</span>
+<span class="fc" id="L268">                LocalDate.now(),</span>
+<span class="fc" id="L269">                LocalDate.now().plusDays(10),</span>
                 new BigDecimal(&quot;1000&quot;),
                 PayoutModel.CPC,
                 new BigDecimal(&quot;5&quot;)

@@ -24,19 +24,19 @@ public class OfferController {
 
     @PostMapping
     public ResponseEntity&lt;CreateOfferRes&gt; create(@Valid @RequestBody CreateOfferReq req) {
-<span class="nc" id="L27">        CreateOfferRes res = offerService.createOffer(req);</span>
-<span class="nc" id="L28">        return ResponseEntity.status(HttpStatus.CREATED).body(res);</span>
+<span class="fc" id="L27">        CreateOfferRes res = offerService.createOffer(req);</span>
+<span class="fc" id="L28">        return ResponseEntity.status(HttpStatus.CREATED).body(res);</span>
     }
 
     @GetMapping(&quot;/{id}&quot;)
     public ResponseEntity&lt;FindOfferRes&gt; findById(@PathVariable(&quot;id&quot;) Long id) {
-<span class="nc" id="L33">        return ResponseEntity.status(HttpStatus.OK).body(offerService.findbyId(id));</span>
+<span class="fc" id="L33">        return ResponseEntity.status(HttpStatus.OK).body(offerService.findbyId(id));</span>
     }
 
     @PutMapping(&quot;/{id}&quot;)
     public ResponseEntity&lt;FindOfferRes&gt; update(@PathVariable(&quot;id&quot;) Long id,
                                                @Valid @RequestBody UpdateOfferReq req) {
-<span class="nc" id="L39">        return ResponseEntity.status(HttpStatus.OK).body(offerService.update(id, req));</span>
+<span class="fc" id="L39">        return ResponseEntity.status(HttpStatus.OK).body(offerService.update(id, req));</span>
     }
 
     @GetMapping
@@ -47,8 +47,8 @@ public class OfferController {
             @RequestParam(name = &quot;keyword&quot;, required = false) String keyword,
             @PageableDefault(size = 10, sort = &quot;createdAt&quot;, direction = Sort.Direction.DESC) Pageable pageable) {
 
-<span class="nc" id="L50">        Page&lt;SearchOfferRes&gt; page = offerService.search(niche, advertiserId, tag, keyword, pageable);</span>
-<span class="nc" id="L51">        return ResponseEntity.status(HttpStatus.OK).body(new PagedModel&lt;&gt;(page));</span>
+<span class="fc" id="L50">        Page&lt;SearchOfferRes&gt; page = offerService.search(niche, advertiserId, tag, keyword, pageable);</span>
+<span class="fc" id="L51">        return ResponseEntity.status(HttpStatus.OK).body(new PagedModel&lt;&gt;(page));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

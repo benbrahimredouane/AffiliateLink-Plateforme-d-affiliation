@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProfileTest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">jacoco.exec</a> &gt; <a href="index.source.html" class="el_package">com.affiliatelink.profile.model</a> &gt; <span class="el_source">ProfileTest.java</span></div><h1>ProfileTest.java</h1><pre class="source lang-java linenums">package com.affiliatelink.profile.model;
 
+import com.affiliatelink.common.exception.StatusInvalidException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
-<span class="fc" id="L9">class ProfileTest {</span>
+<span class="fc" id="L11">class ProfileTest {</span>
 
     @ParameterizedTest
     @CsvSource({
@@ -16,29 +18,54 @@ import static org.junit.jupiter.api.Assertions.*;
     })
     void shouldChangeStatusOnlyAllowed( Status current , Status newStatus) {
         //arrange
-<span class="fc" id="L19">        TestProfile profile = createProfile(current);</span>
+<span class="fc" id="L21">        TestProfile profile = createProfile(current);</span>
 
         //act
-<span class="fc" id="L22">        profile.changeStatus(newStatus);</span>
+<span class="fc" id="L24">        profile.changeStatus(newStatus);</span>
 
         //assert
 
-<span class="fc" id="L26">        assertThat(profile.getStatus()).isEqualTo(newStatus);</span>
-<span class="fc" id="L27">        assertEquals(newStatus , profile.getStatus());</span>
+<span class="fc" id="L28">        assertThat(profile.getStatus()).isEqualTo(newStatus);</span>
+<span class="fc" id="L29">        assertEquals(newStatus , profile.getStatus());</span>
 
 
-<span class="fc" id="L30">    }</span>
+<span class="fc" id="L32">    }</span>
+
+    @ParameterizedTest
+    @CsvSource({
+            &quot;PENDING,PENDING&quot;,
+            &quot;PENDING,SUSPENDED&quot;,
+            &quot;ACTIVE,ACTIVE&quot;,
+            &quot;ACTIVE,PENDING&quot;,
+            &quot;SUSPENDED,SUSPENDED&quot;,
+            &quot;SUSPENDED,PENDING&quot;
+    })
+    void shouldRejectInvalidStatusTransitions(
+            Status current,
+            Status newStatus
+    ) {
+<span class="fc" id="L47">        TestProfile profile = createProfile(current);</span>
+
+<span class="pc" id="L49">        assertThatThrownBy(() -&gt; profile.changeStatus(newStatus))</span>
+<span class="fc" id="L50">                .isInstanceOf(StatusInvalidException.class)</span>
+<span class="fc" id="L51">                .hasMessage(</span>
+                        &quot;cannot change from: &quot; + current + &quot; to : &quot; + newStatus
+                );
+
+<span class="fc" id="L55">        assertThat(profile.getStatus()).isEqualTo(current);</span>
+<span class="fc" id="L56">    }</span>
+
     private TestProfile createProfile(Status st){
-<span class="fc" id="L32">        TestProfile profile = new TestProfile();</span>
-<span class="fc bfc" id="L33" title="All 2 branches covered.">        if(st == Status.ACTIVE){</span>
-<span class="fc" id="L34">            profile.changeStatus(Status.ACTIVE);</span>
+<span class="fc" id="L59">        TestProfile profile = new TestProfile();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if(st == Status.ACTIVE){</span>
+<span class="fc" id="L61">            profile.changeStatus(Status.ACTIVE);</span>
 
         }
-<span class="fc bfc" id="L37" title="All 2 branches covered.">        if(st == Status.SUSPENDED){</span>
-<span class="fc" id="L38">            profile.changeStatus(Status.ACTIVE);</span>
-<span class="fc" id="L39">            profile.changeStatus(Status.SUSPENDED);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if(st == Status.SUSPENDED){</span>
+<span class="fc" id="L65">            profile.changeStatus(Status.ACTIVE);</span>
+<span class="fc" id="L66">            profile.changeStatus(Status.SUSPENDED);</span>
         }
-<span class="fc" id="L41">        return profile;</span>
+<span class="fc" id="L68">        return profile;</span>
     }
     private static class TestProfile extends Profile{}
 }
