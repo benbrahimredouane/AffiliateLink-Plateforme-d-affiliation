@@ -13,6 +13,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -32,7 +34,8 @@ public class OfferServiceImp implements OfferService{
     }
 
     @Transactional
-    public CreateOfferRes createOffer(CreateOfferReq req) {
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('ADVERTISER') and #req.advertiserId() == authentication.principal.profileId)")
+    public CreateOfferRes createOffer(@P("req") CreateOfferReq req) {
         if (!profileApi.isProfileAdvertiserActive(req.advertiserId())) {
             throw new AdvertiserNotActiveException("Advertiser " + req.advertiserId() + " is not active");
         }
@@ -54,7 +57,8 @@ public class OfferServiceImp implements OfferService{
     }
 
     @Transactional
-    public FindOfferRes update(Long id, UpdateOfferReq req) {
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('ADVERTISER') and @affiliateAuthorization.isOfferOwner(#id, authentication.principal.profileId))")
+    public FindOfferRes update(@P("id") Long id, UpdateOfferReq req) {
         Offer offer = offerRepository.findById(id)
                 .orElseThrow(() -> new OfferNotFoundException("this offer not exists"));
 

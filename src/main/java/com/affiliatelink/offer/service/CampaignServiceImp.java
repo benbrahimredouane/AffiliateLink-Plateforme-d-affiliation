@@ -14,6 +14,8 @@ import com.affiliatelink.offer.repository.CampaignRepository;
 import com.affiliatelink.offer.repository.OfferRepository;
 import com.affiliatelink.profile.ProfileApi;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -36,7 +38,8 @@ public class CampaignServiceImp implements  CampaignService {
     }
 
     @Transactional
-    public CreateCampaignRes createCampaign(Long offerId, CreateCampaignReq req) {
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('ADVERTISER') and @affiliateAuthorization.isOfferOwner(#offerId, authentication.principal.profileId))")
+    public CreateCampaignRes createCampaign(@P("offerId") Long offerId, CreateCampaignReq req) {
         Offer offer = offerRepository.findById(offerId)
                 .orElseThrow(() -> new OfferNotFoundException("this offer not exists"));
 
@@ -56,7 +59,8 @@ public class CampaignServiceImp implements  CampaignService {
                 .toList();
     }
     @Transactional
-    public void changeStatus(Long id, CampaignStatus newStatus) {
+    @PreAuthorize("hasRole('ADMIN') or (hasRole('ADVERTISER') and @affiliateAuthorization.isCampaignOwner(#id, authentication.principal.profileId))")
+    public void changeStatus(@P("id") Long id, CampaignStatus newStatus) {
         Campaign campaign = campaignRepository.findById(id)
                 .orElseThrow(() -> new CampaignNotFoundException("this campaign not exists"));
 
@@ -74,8 +78,8 @@ public class CampaignServiceImp implements  CampaignService {
     }
     @Transactional
     public List<CampaignDto>  findthedata(CampaignStatus status, LocalDate sdate , LocalDate edate){
-         List<CampaignDto> list = campaignRepository.findcamping(status).stream().filter(campaign -> campaign.startDate().isAfter(sdate) && campaign.startDate().isBefore(edate) ).toList();
-      return list;
+        List<CampaignDto> list = campaignRepository.findcamping(status).stream().filter(campaign -> campaign.startDate().isAfter(sdate) && campaign.startDate().isBefore(edate) ).toList();
+        return list;
 
     }
 }
