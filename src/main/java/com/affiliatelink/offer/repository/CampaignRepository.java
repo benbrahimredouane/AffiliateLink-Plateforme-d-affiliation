@@ -19,7 +19,9 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
 //    Afficher la liste des campagnes publicitaires (nom de la campagne, date de début, nom de l'offre) dont la date de début est comprise entre deux dates et dont le statut
 
     @Query("""
-SELECT c.name , c.startDate , o.title FROM Campaign c JOIN Offer o where o.campaignStatus = :status
+SELECT c.name , c.startDate , o.title FROM Campaign c JOIN Offer o where c.campaignStatus = :status
 """)
     List<CampaignDto> findcamping(@Param("status")CampaignStatus status);
+
+    boolean existsByIdAndOfferAdvertiserId(Long campaignId, Long profileId);
 }
