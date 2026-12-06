@@ -187,6 +187,9 @@ class AdminProfileServiceTest {
             setId(id);
             setEmail(email);
         }
+        public String getRole(){
+            return "";
+        }
     }
 
     private TestProfile createActiveProfile(Long id, String email) {

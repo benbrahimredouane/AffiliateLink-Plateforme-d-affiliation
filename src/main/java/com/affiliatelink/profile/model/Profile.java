@@ -24,6 +24,9 @@ public abstract class Profile {
     @Column( unique = true , nullable = false)
     private String email;
 
+    @Column(nullable = false)
+    private String password;
+
     @Column( nullable = false )
     @Enumerated(EnumType.STRING)
     @Setter(AccessLevel.NONE)
@@ -50,7 +53,6 @@ public abstract class Profile {
 
         this.status = newStatus;
     }
-
 
 
 

@@ -7,6 +7,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.core.AuthenticationException;
 
 import java.net.URI;
 import java.util.LinkedHashMap;
@@ -28,6 +29,24 @@ public class GlobalExceptionHandler {
         problem.setInstance(URI.create(request.getRequestURI()));
 
         return problem;
+    }
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication(HttpServletRequest request) {
+        return createProblem(
+                HttpStatus.UNAUTHORIZED,
+                "Authentication Failed",
+                "Invalid credentials or account is not active.",
+                request);
+    }
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ProblemDetail handleRefreshToken(InvalidRefreshTokenException exception, HttpServletRequest request){
+        return createProblem(
+                HttpStatus.UNAUTHORIZED ,
+                "Invalid Refresh Token",
+                "The refresh token is invalid, " +
+                        "expired, or has already been used "
+                ,request);
+
     }
 
     @ExceptionHandler(CampaignNotFoundException.class)

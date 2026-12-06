@@ -11,6 +11,10 @@ public record CreatePublisherReq(    @NotBlank(message = "email must not be blan
                                      @Size(max = 255 )
                                      String email,
 
+                                     @NotBlank
+                                     @Size(min = 8, max = 72)
+                                     String password,
+
                                      @NotBlank(message = "first name must not be blank")
                                      @Size(max = 100)
                                      String firstName,

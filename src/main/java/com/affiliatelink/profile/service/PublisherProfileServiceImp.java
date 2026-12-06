@@ -1,73 +1,80 @@
+
 package com.affiliatelink.profile.service;
 
 import com.affiliatelink.common.exception.EmailExistException;
 import com.affiliatelink.common.exception.ProfileNotFoundException;
 import com.affiliatelink.profile.dto.CreatePublisherReq;
 import com.affiliatelink.profile.dto.CreatePublisherRes;
+import com.affiliatelink.profile.model.PublisherProfile;
 import com.affiliatelink.profile.repository.ProfileRepository;
 import com.affiliatelink.profile.repository.PublisherProfileRepository;
-import com.affiliatelink.profile.model.PublisherProfile;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class PublisherProfileServiceImp implements PublisherProfileService {
-      private final PublisherProfileRepository publisherProfileRepository;
-      private final ProfileRepository profileRepository;
 
-      PublisherProfileServiceImp(
-              PublisherProfileRepository publisherProfileRepository ,
-              ProfileRepository profileRepository
+    private final PublisherProfileRepository publisherProfileRepository;
+    private final ProfileRepository profileRepository;
+    private final PasswordEncoder passwordEncoder;
 
-      ){
-          this.publisherProfileRepository = publisherProfileRepository;
-          this.profileRepository = profileRepository;
-      }
+    public PublisherProfileServiceImp(
+            PublisherProfileRepository publisherProfileRepository,
+            ProfileRepository profileRepository,
+            PasswordEncoder passwordEncoder
+    ) {
+        this.publisherProfileRepository = publisherProfileRepository;
+        this.profileRepository = profileRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
-      @Override
-      public CreatePublisherRes createPublisher(CreatePublisherReq req){
-          if(profileRepository.existsByemail(req.email())){
-              throw new EmailExistException("email already in use");
-          }
+    @Override
+    public CreatePublisherRes createPublisher(CreatePublisherReq req) {
 
-          PublisherProfile publisherProfile = new PublisherProfile();
+        if (profileRepository.existsByemail(req.email())) {
+            throw new EmailExistException("email already in use");
+        }
 
-          publisherProfile.setFirstName(req.firstName());
-          publisherProfile.setLastName(req.lastName());
-          publisherProfile.setEmail(req.email());
-          publisherProfile.setBio(req.bio());
-          publisherProfile.setCountry(req.country());
-          publisherProfile.setNiche(req.niche());
+        PublisherProfile publisherProfile = new PublisherProfile();
 
-          PublisherProfile savedpublisher = publisherProfileRepository.save(publisherProfile);
+        publisherProfile.setFirstName(req.firstName());
+        publisherProfile.setLastName(req.lastName());
+        publisherProfile.setEmail(req.email());
+        publisherProfile.setPassword(passwordEncoder.encode(req.password()));
+        publisherProfile.setBio(req.bio());
+        publisherProfile.setCountry(req.country());
+        publisherProfile.setNiche(req.niche());
 
-          return new CreatePublisherRes(
-                  savedpublisher.getId()
-                  , savedpublisher.getEmail()
-                  , savedpublisher.getStatus()
-                  ,savedpublisher.getCreatedAt()
-                  ,savedpublisher.getFirstName()
-                  , savedpublisher.getLastName()
-                  , savedpublisher.getNiche()
-                  , savedpublisher.getBio()
-                  , savedpublisher.getCountry());
+        PublisherProfile savedPublisher =
+                publisherProfileRepository.save(publisherProfile);
 
+        return new CreatePublisherRes(
+                savedPublisher.getId(),
+                savedPublisher.getEmail(),
+                savedPublisher.getStatus(),
+                savedPublisher.getCreatedAt(),
+                savedPublisher.getFirstName(),
+                savedPublisher.getLastName(),
+                savedPublisher.getNiche(),
+                savedPublisher.getBio(),
+                savedPublisher.getCountry()
+        );
+    }
 
-      }
-      @Override
-      public List<PublisherProfile> findpublishers(){
-          List<PublisherProfile> resList = publisherProfileRepository.findAll();
-          return resList;
-      }
+    @Override
+    public List<PublisherProfile> findpublishers() {
+        return publisherProfileRepository.findAll();
+    }
 
-      @Override
-     public  PublisherProfile findpublisherbyid(Long id){
-      PublisherProfile publisherProfile = publisherProfileRepository.findById(id).orElseThrow( ()->
-              new ProfileNotFoundException(
-                      "profile with id : "+ id +" not found"
-      ));
-          return publisherProfile;
-      }
-
+    @Override
+    public PublisherProfile findpublisherbyid(Long id) {
+        return publisherProfileRepository.findById(id)
+                .orElseThrow(() ->
+                        new ProfileNotFoundException(
+                                "profile with id : " + id + " not found"
+                        )
+                );
+    }
 }

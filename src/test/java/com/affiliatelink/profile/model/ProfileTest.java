@@ -67,5 +67,7 @@ class ProfileTest {
         }
         return profile;
     }
-    private static class TestProfile extends Profile{}
+    private static class TestProfile extends Profile{
+
+    }
 }

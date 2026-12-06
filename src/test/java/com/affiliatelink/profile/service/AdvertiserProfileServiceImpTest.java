@@ -1,3 +1,4 @@
+
 package com.affiliatelink.profile.service;
 
 import com.affiliatelink.common.exception.EmailExistException;
@@ -9,48 +10,58 @@ import com.affiliatelink.profile.repository.AdvertiserProfileRepository;
 import com.affiliatelink.profile.repository.ProfileRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-
-
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class AdvertiserProfileServiceImpTest {
 
     @Mock
-    ProfileRepository profileRepository;
+    private ProfileRepository profileRepository;
 
     @Mock
-    AdvertiserProfileRepository advertiserProfileRepository;
+    private AdvertiserProfileRepository advertiserProfileRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
-    AdvertiserProfileServiceImp advertiserProfileService;
-
+    private AdvertiserProfileServiceImp advertiserProfileService;
 
     @Test
-    void shouldCreateAdvertiserWithPendingStatus(){
-        //given
+    void shouldCreateAdvertiserWithPendingStatus() {
+
+        // Given
         CreateAdvertiserReq req = new CreateAdvertiserReq(
                 "allready@gmail.com",
+                "67s8vqevrrv",
                 "Sofrecom",
                 "TECH",
-                "https://sofre.com");
-        when(profileRepository.existsByemail(req.email())).thenReturn(false);
+                "https://sofre.com"
+        );
+
+        when(profileRepository.existsByemail(req.email()))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode(req.password()))
+                .thenReturn("encoded-password");
+
         when(advertiserProfileRepository.save(any(AdvertiserProfile.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        //when
+        // When
+        CreateAdvertiserRes res =
+                advertiserProfileService.createAdvertiser(req);
 
-        CreateAdvertiserRes res = advertiserProfileService.createAdvertiser(req);
-
-        //result asset then
-
+        // Then
         assertThat(res).isNotNull();
         assertThat(res.email()).isEqualTo(req.email());
         assertThat(res.companyName()).isEqualTo(req.companyName());
@@ -58,32 +69,46 @@ class AdvertiserProfileServiceImpTest {
         assertThat(res.website()).isEqualTo(req.website());
         assertThat(res.status()).isEqualTo(Status.PENDING);
 
+        ArgumentCaptor<AdvertiserProfile> profileCaptor =
+                ArgumentCaptor.forClass(AdvertiserProfile.class);
+
+        verify(advertiserProfileRepository).save(profileCaptor.capture());
+
+        AdvertiserProfile savedProfile = profileCaptor.getValue();
+
+        assertThat(savedProfile.getPassword())
+                .isEqualTo("encoded-password");
+
         verify(profileRepository).existsByemail(req.email());
-        verify(advertiserProfileRepository).save(any(AdvertiserProfile.class));
-
-
-
+        verify(passwordEncoder).encode(req.password());
     }
-    @Test
-    void shouldRejectAdvertiserProfileCreationWhenEmailAlreadyExists(){
-        //Given
 
+    @Test
+    void shouldRejectAdvertiserProfileCreationWhenEmailAlreadyExists() {
+
+        // Given
         CreateAdvertiserReq req = new CreateAdvertiserReq(
                 "advertiser@gmail.com",
+                "67s8vqevrrv",
                 "company",
                 "TECH",
-                "https://technologines.com");
-        when(profileRepository.existsByemail(req.email())).thenReturn(true);
+                "https://technologines.com"
+        );
 
-        //act + assert when + then
-        assertThatThrownBy(()->
+        when(profileRepository.existsByemail(req.email()))
+                .thenReturn(true);
+
+        // When + Then
+        assertThatThrownBy(() ->
                 advertiserProfileService.createAdvertiser(req))
-        .isInstanceOf(EmailExistException.class)
+                .isInstanceOf(EmailExistException.class)
                 .hasMessage("email already in use");
 
         verify(profileRepository).existsByemail(req.email());
-        verify(advertiserProfileRepository , never()).save(any(AdvertiserProfile.class));
 
+        verify(advertiserProfileRepository, never())
+                .save(any(AdvertiserProfile.class));
 
+        verifyNoInteractions(passwordEncoder);
     }
 }

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +43,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 @Testcontainers
 @Transactional
 class AffiliateLinkPostgresIntegrationTest {
+
+    private static final String TEST_PASSWORD = "TestPassword123!";
 
     @Container
     static final PostgreSQLContainer postgres =
@@ -84,24 +87,34 @@ class AffiliateLinkPostgresIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
 
+    // =========================
+    // FLYWAY
+    // =========================
 
     @Test
     void shouldRunFlywayMigrations() {
+
         Integer migrationCount = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true",
                 Integer.class
         );
 
+        assertThat(migrationCount).isNotNull();
         assertThat(migrationCount).isGreaterThanOrEqualTo(5);
     }
 
 
-
+    // =========================
+    // TAGS
+    // =========================
 
     @Test
     void shouldInsertTagOnlyOnce() {
+
         tagRepository.insertIfNotExists("java");
         tagRepository.insertIfNotExists("java");
 
@@ -110,10 +123,13 @@ class AffiliateLinkPostgresIntegrationTest {
     }
 
 
-
+    // =========================
+    // OFFER REPOSITORY
+    // =========================
 
     @Test
     void shouldSaveOfferAndFindItUsingSpecifications() {
+
         Tag java = tagRepository.saveAndFlush(new Tag("java"));
 
         Offer offer = createOffer(10L, "Spring Boot course", Niche.TECH);
@@ -143,6 +159,7 @@ class AffiliateLinkPostgresIntegrationTest {
 
     @Test
     void shouldIgnoreEmptySpecificationFilters() {
+
         Offer offer = offerRepository.saveAndFlush(
                 createOffer(20L, "Another offer", Niche.GAMING)
         );
@@ -160,10 +177,13 @@ class AffiliateLinkPostgresIntegrationTest {
     }
 
 
-
+    // =========================
+    // CAMPAIGN REPOSITORY
+    // =========================
 
     @Test
     void shouldFindCampaignsByStatusAndAdvertiser() {
+
         Offer offer = offerRepository.saveAndFlush(
                 createOffer(30L, "Campaign offer", Niche.TECH)
         );
@@ -185,27 +205,25 @@ class AffiliateLinkPostgresIntegrationTest {
         assertThat(campaignRepository.findByCampaignStatus(CampaignStatus.ACTIVE))
                 .hasSize(1);
 
-        assertThat(campaignRepository
-                .findByOfferIdAndCampaignStatusAndIdNot(
+        assertThat(
+                campaignRepository.findByOfferIdAndCampaignStatusAndIdNot(
                         offer.getId(),
                         CampaignStatus.ACTIVE,
                         draft.getId()
-                ))
-                .hasSize(1);
+                )
+        ).hasSize(1);
 
-        assertThat(campaignRepository
-                .findByOfferAdvertiserIdAndCampaignStatus(
+        assertThat(
+                campaignRepository.findByOfferAdvertiserIdAndCampaignStatus(
                         30L,
                         CampaignStatus.ACTIVE
-                ))
-                .hasSize(1);
+                )
+        ).hasSize(1);
     }
-
-
-
 
     @Test
     void shouldRejectTwoActiveCampaignsForTheSameOffer() {
+
         Offer offer = offerRepository.saveAndFlush(
                 createOffer(40L, "Unique campaign offer", Niche.TECH)
         );
@@ -226,11 +244,9 @@ class AffiliateLinkPostgresIntegrationTest {
         ).isInstanceOf(DataIntegrityViolationException.class);
     }
 
-
-
-
     @Test
     void shouldRejectZeroPercentPayoutAtDatabaseLevel() {
+
         Offer offer = offerRepository.saveAndFlush(
                 createOffer(50L, "Payout offer", Niche.TECH)
         );
@@ -252,18 +268,18 @@ class AffiliateLinkPostgresIntegrationTest {
     }
 
 
-
+    // =========================
+    // PROFILE REPOSITORIES
+    // =========================
 
     @Test
     void shouldPersistAdvertiserAndFindItThroughProfileRepository() {
-        AdvertiserProfile advertiser = new AdvertiserProfile();
 
-        advertiser.setEmail("advertiser@test.com");
-        advertiser.setCompanyName("Test company");
-        advertiser.setSector("TECH");
-        advertiser.setWebsite("https://example.com");
-
-        advertiser.changeStatus(Status.ACTIVE);
+        AdvertiserProfile advertiser = createAdvertiser(
+                "advertiser@test.com",
+                "Test company",
+                Status.ACTIVE
+        );
 
         AdvertiserProfile saved =
                 advertiserRepository.saveAndFlush(advertiser);
@@ -277,9 +293,11 @@ class AffiliateLinkPostgresIntegrationTest {
 
     @Test
     void shouldPersistPublisherAndFindItThroughProfileRepository() {
+
         PublisherProfile publisher = new PublisherProfile();
 
         publisher.setEmail("publisher@test.com");
+        publisher.setPassword(passwordEncoder.encode(TEST_PASSWORD));
         publisher.setFirstName("Redouane");
         publisher.setLastName("Benbrahim");
         publisher.setNiche(com.affiliatelink.profile.model.Niche.TECH);
@@ -297,17 +315,18 @@ class AffiliateLinkPostgresIntegrationTest {
     }
 
 
-
+    // =========================
+    // SERVICE INTEGRATION
+    // =========================
 
     @Test
     void shouldCreateOfferAndCampaignWithRealDatabase() {
-        AdvertiserProfile advertiser = new AdvertiserProfile();
 
-        advertiser.setEmail("active@test.com");
-        advertiser.setCompanyName("Active company");
-        advertiser.setSector("TECH");
-        advertiser.setWebsite("https://example.com");
-        advertiser.changeStatus(Status.ACTIVE);
+        AdvertiserProfile advertiser = createAdvertiser(
+                "active@test.com",
+                "Active company",
+                Status.ACTIVE
+        );
 
         advertiser = advertiserRepository.saveAndFlush(advertiser);
 
@@ -358,13 +377,37 @@ class AffiliateLinkPostgresIntegrationTest {
     }
 
 
+    // =========================
+    // TEST HELPERS
+    // =========================
 
+    private AdvertiserProfile createAdvertiser(
+            String email,
+            String companyName,
+            Status status
+    ) {
+
+        AdvertiserProfile advertiser = new AdvertiserProfile();
+
+        advertiser.setEmail(email);
+        advertiser.setPassword(passwordEncoder.encode(TEST_PASSWORD));
+        advertiser.setCompanyName(companyName);
+        advertiser.setSector("TECH");
+        advertiser.setWebsite("https://example.com");
+
+        if (status == Status.ACTIVE) {
+            advertiser.changeStatus(Status.ACTIVE);
+        }
+
+        return advertiser;
+    }
 
     private Offer createOffer(
             Long advertiserId,
             String title,
             Niche niche
     ) {
+
         Offer offer = new Offer();
 
         offer.setAdvertiserId(advertiserId);
@@ -377,6 +420,7 @@ class AffiliateLinkPostgresIntegrationTest {
     }
 
     private Campaign createCampaign(String name) {
+
         return new Campaign(
                 name,
                 LocalDate.now(),
