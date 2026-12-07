@@ -5,8 +5,10 @@ import com.affiliatelink.affiliate.mapper.ParticipationMapper;
 import com.affiliatelink.affiliate.model.Participation;
 import com.affiliatelink.affiliate.repository.ParticipationRepository;
 import com.affiliatelink.common.exception.ParticipationAlreadyExistsException;
+import com.affiliatelink.offer.OfferApi;
+import com.affiliatelink.profile.ProfileApi;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,14 +19,21 @@ import java.util.UUID;
 public class ParticipationServiceImp implements ParticipationService {
     private final ParticipationRepository participationRepository;
     private final ParticipationMapper participationMapper;
-    private String baseUrl = "http://localhost:8080";
+    private final ProfileApi profileApi;
+    private final OfferApi offerApi;
 
-    @PreAuthorize("hasRole(Publisher)")
+    @Value("${app.affiliate.base-url}")
+    private String baseUrl;
+
+
     @Transactional
     public CreatePartRes rejoinder(Long publisherId , Long campaignId){
         if(participationRepository.existsByPublisherIdAndCampaignId(publisherId , campaignId)){
             throw new ParticipationAlreadyExistsException("already exists");
         }
+        offerApi.estcampaignactive(campaignId);
+        profileApi.estPublisherActive(publisherId);
+
         Participation participation = new Participation();
         participation.setPublisherId(publisherId);
         participation.setCampaignId(campaignId);
