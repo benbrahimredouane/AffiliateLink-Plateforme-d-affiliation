@@ -10,4 +10,5 @@ public interface PublisherProfileService {
     public CreatePublisherRes createPublisher(CreatePublisherReq req);
     public List<PublisherProfile> findpublishers();
     public  PublisherProfile findpublisherbyid(Long id);
+    public boolean estPublisherActive(Long publisherId);
 }

@@ -10,4 +10,5 @@ public interface CampaignService {
     public CreateCampaignRes createCampaign(Long offerId, CreateCampaignReq req);
     public List<CreateCampaignRes> findByStatus(CampaignStatus status);
     public void changeStatus(Long id, CampaignStatus newStatus);
+    public boolean estcampaignactive(Long campaignId);
 }

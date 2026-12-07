@@ -30,6 +30,14 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+    @ExceptionHandler(CampaignNotActiveException.class)
+    public ProblemDetail handleNotActive(HttpServletRequest request , CampaignNotActiveException exception ){
+        return createProblem(
+                HttpStatus.CONFLICT  ,
+                "Campaign Not Active " ,
+                exception.getMessage() ,
+                request);
+    }
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleAuthentication(HttpServletRequest request) {
         return createProblem(

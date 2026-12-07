@@ -9,4 +9,6 @@ public interface ProfileApi {
     Optional<ProfileAuthData> findForAuthentication(String email);
 
     Optional<String> findEmailById(Long profileId);
+
+    public boolean estPublisherActive(Long PublisherId);
 }

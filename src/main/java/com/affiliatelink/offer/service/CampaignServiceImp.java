@@ -1,6 +1,7 @@
 package com.affiliatelink.offer.service;
 
 import com.affiliatelink.common.exception.AdvertiserNotActiveException;
+import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotFoundException;
 import com.affiliatelink.common.exception.OfferNotFoundException;
 import com.affiliatelink.offer.dto.CampaignDto;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CampaignServiceImp implements  CampaignService {
@@ -80,6 +82,20 @@ public class CampaignServiceImp implements  CampaignService {
     public List<CampaignDto>  findthedata(CampaignStatus status, LocalDate sdate , LocalDate edate){
         List<CampaignDto> list = campaignRepository.findcamping(status).stream().filter(campaign -> campaign.startDate().isAfter(sdate) && campaign.startDate().isBefore(edate) ).toList();
         return list;
+
+    }
+
+    @Transactional
+    public boolean estcampaignactive(Long campaignId){
+        Optional<Campaign> campaign = campaignRepository.findById(campaignId);
+        if(campaign.isEmpty()){
+            throw new CampaignNotFoundException("this campaign not found");
+
+        }
+        if (campaign.get().getCampaignStatus() != CampaignStatus.ACTIVE){
+            throw new CampaignNotActiveException("this campaign is not active");
+        }
+        return true;
 
     }
 }

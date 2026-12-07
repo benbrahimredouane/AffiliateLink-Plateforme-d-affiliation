@@ -5,7 +5,9 @@ import com.affiliatelink.profile.model.AdvertiserProfile;
 import com.affiliatelink.profile.model.Profile;
 import com.affiliatelink.profile.model.PublisherProfile;
 import com.affiliatelink.profile.repository.ProfileRepository;
+import com.affiliatelink.profile.service.AdvertiserProfileService;
 import com.affiliatelink.profile.service.AdvertiserProfileServiceImp;
+import com.affiliatelink.profile.service.PublisherProfileService;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,15 +16,18 @@ import java.util.Optional;
 @Component
 public class ProfileApiImp implements ProfileApi {
 
-    private final AdvertiserProfileServiceImp advertiserProfileService;
+    private final AdvertiserProfileService advertiserProfileService;
     private final ProfileRepository profileRepository;
+    private final PublisherProfileService publisherProfileService;
 
     public ProfileApiImp(
-            AdvertiserProfileServiceImp advertiserProfileService,
-            ProfileRepository profileRepository
+            AdvertiserProfileService advertiserProfileService,
+            ProfileRepository profileRepository,
+            PublisherProfileService publisherProfileService
     ) {
         this.advertiserProfileService = advertiserProfileService;
         this.profileRepository = profileRepository;
+        this.publisherProfileService = publisherProfileService;
     }
 
     @Override
@@ -30,6 +35,12 @@ public class ProfileApiImp implements ProfileApi {
     public boolean isProfileAdvertiserActive(Long advertiserId) {
         return advertiserProfileService.isExisitsAndActive(advertiserId);
     }
+    @Override
+    @Transactional(readOnly = true)
+    public boolean estPublisherActive(Long publisherId){
+        return publisherProfileService.estPublisherActive(publisherId);
+
+    };
 
     @Override
     @Transactional(readOnly = true)

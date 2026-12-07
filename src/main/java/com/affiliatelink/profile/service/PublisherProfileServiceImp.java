@@ -1,17 +1,20 @@
 
 package com.affiliatelink.profile.service;
 
+import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.EmailExistException;
 import com.affiliatelink.common.exception.ProfileNotFoundException;
 import com.affiliatelink.profile.dto.CreatePublisherReq;
 import com.affiliatelink.profile.dto.CreatePublisherRes;
 import com.affiliatelink.profile.model.PublisherProfile;
+import com.affiliatelink.profile.model.Status;
 import com.affiliatelink.profile.repository.ProfileRepository;
 import com.affiliatelink.profile.repository.PublisherProfileRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PublisherProfileServiceImp implements PublisherProfileService {
@@ -77,4 +80,16 @@ public class PublisherProfileServiceImp implements PublisherProfileService {
                         )
                 );
     }
+    @Override
+    public boolean estPublisherActive(Long publisherId){
+        Optional<PublisherProfile> profile = publisherProfileRepository.findById(publisherId);
+        if (profile.isEmpty()){
+            throw new ProfileNotFoundException("this publisher not exists");
+        }
+        else if (profile.get().getStatus() != Status.ACTIVE){
+            throw new CampaignNotActiveException("this publisher not active");
+        }
+        return true;
+    }
+
 }
