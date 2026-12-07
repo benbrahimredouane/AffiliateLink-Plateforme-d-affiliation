@@ -5,6 +5,8 @@ import com.affiliatelink.affiliate.dto.CreatePartRes;
 import com.affiliatelink.affiliate.service.ParticipationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,8 +16,8 @@ public class ParticipationController {
     private final ParticipationService participationService;
 
     @PostMapping("/campaigns/{id}/participations")
-    public CreatePartRes rejoinder(@PathVariable("id") Long publisherId ,@Valid @RequestBody CreatePartReq req){
-      return participationService.rejoinder(publisherId , req.campaignId());
+    public ResponseEntity<CreatePartRes> rejoinder(@PathVariable("id") Long publisherId , @Valid @RequestBody CreatePartReq req){
+      return ResponseEntity.status(HttpStatus.CREATED).body(participationService.rejoinder(publisherId , req.campaignId()));
 
     }
 }

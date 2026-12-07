@@ -30,6 +30,15 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+    @ExceptionHandler(ParticipationAlreadyExistsException.class)
+    public ProblemDetail hanlePartAlreadyExists(HttpServletRequest request , ParticipationAlreadyExistsException exception){
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "Participation Already there",
+                exception.getMessage(),
+                request
+        );
+    }
     @ExceptionHandler(CampaignNotActiveException.class)
     public ProblemDetail handleNotActive(HttpServletRequest request , CampaignNotActiveException exception ){
         return createProblem(
