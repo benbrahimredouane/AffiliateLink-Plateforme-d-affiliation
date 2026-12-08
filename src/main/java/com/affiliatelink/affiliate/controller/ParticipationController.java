@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 public class ParticipationController {
     private final ParticipationService participationService;
 
-    @PreAuthorize("hasRole(Publisher)")
+    @PreAuthorize("hasRole('PUBLISHER')")
     @PostMapping("/campaigns/{id}/participations")
     public ResponseEntity<CreatePartRes> rejoinder(@PathVariable("id") Long publisherId , @Valid @RequestBody CreatePartReq req){
       return ResponseEntity.status(HttpStatus.CREATED).body(participationService.rejoinder(publisherId , req.campaignId()));
