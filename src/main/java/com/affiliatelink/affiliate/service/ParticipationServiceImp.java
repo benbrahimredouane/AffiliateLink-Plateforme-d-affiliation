@@ -1,10 +1,12 @@
 package com.affiliatelink.affiliate.service;
 
-import com.affiliatelink.affiliate.dto.CreatePartRes;
+import com.affiliatelink.affiliate.dto.partcipation.CreatePartRes;
 import com.affiliatelink.affiliate.mapper.ParticipationMapper;
 import com.affiliatelink.affiliate.model.Participation;
 import com.affiliatelink.affiliate.repository.ParticipationRepository;
 import com.affiliatelink.common.exception.ParticipationAlreadyExistsException;
+import com.affiliatelink.common.exception.ParticipationNotActiveException;
+import com.affiliatelink.common.exception.ParticipationNotFoundException;
 import com.affiliatelink.offer.OfferApi;
 import com.affiliatelink.profile.ProfileApi;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -46,5 +49,18 @@ public class ParticipationServiceImp implements ParticipationService {
         Participation savedPar = participationRepository.save(participation);
         return participationMapper.toDto(savedPar);
 
+    }
+
+    @Transactional
+    public Participation findByCodeIsEndingWith(String code){
+        List<Participation> participation = participationRepository.findByCodeIsEndingWith(code);
+
+        if (participation.isEmpty()){
+            throw new ParticipationNotFoundException("code participation not exist");
+        } else if (!participation.get(0).isActive()) {
+            throw new ParticipationNotActiveException("participation not active");
+
+        }
+        return participation.get(0);
     }
 }

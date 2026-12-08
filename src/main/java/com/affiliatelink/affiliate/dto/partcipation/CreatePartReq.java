@@ -1,4 +1,4 @@
-package com.affiliatelink.affiliate.dto;
+package com.affiliatelink.affiliate.dto.partcipation;
 
 import jakarta.validation.constraints.NotNull;
 

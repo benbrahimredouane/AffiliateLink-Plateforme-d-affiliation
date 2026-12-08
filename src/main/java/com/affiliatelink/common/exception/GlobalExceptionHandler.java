@@ -30,7 +30,23 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
-    @ExceptionHandler(ParticipationAlreadyExistsException.class)
+    @ExceptionHandler(ParticipationNotActiveException.class)
+    public ProblemDetail hanlePartnotactive(HttpServletRequest request , ParticipationNotActiveException exception){
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "Participation not active",
+                exception.getMessage(),
+                request
+        );
+    }    @ExceptionHandler(ParticipationNotFoundException.class)
+    public ProblemDetail hanlePartNotFound(HttpServletRequest request , ParticipationNotFoundException exception){
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "Participation Not exists",
+                exception.getMessage(),
+                request
+        );
+    }    @ExceptionHandler(ParticipationAlreadyExistsException.class)
     public ProblemDetail hanlePartAlreadyExists(HttpServletRequest request , ParticipationAlreadyExistsException exception){
         return createProblem(
                 HttpStatus.CONFLICT,

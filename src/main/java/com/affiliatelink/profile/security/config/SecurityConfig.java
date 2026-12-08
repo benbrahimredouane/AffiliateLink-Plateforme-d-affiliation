@@ -77,7 +77,8 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/offers",
                                 "/api/offers/**",
-                                "/api/campaigns"
+                                "/api/campaigns",
+                                "/r/**"
                         ).permitAll()
 
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
