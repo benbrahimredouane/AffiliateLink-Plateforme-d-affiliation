@@ -1,9 +1,12 @@
 package com.affiliatelink.offer.repository;
 
+import com.affiliatelink.offer.dto.CampaignDto;
 import com.affiliatelink.offer.model.Campaign;
 import com.affiliatelink.offer.model.CampaignStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -12,4 +15,13 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
     List<Campaign> findByCampaignStatus(CampaignStatus status);
     List<Campaign> findByOfferIdAndCampaignStatusAndIdNot(Long offerId, CampaignStatus status, Long id);
     List<Campaign> findByOfferAdvertiserIdAndCampaignStatus(Long advertiserId, CampaignStatus status);
+
+//    Afficher la liste des campagnes publicitaires (nom de la campagne, date de début, nom de l'offre) dont la date de début est comprise entre deux dates et dont le statut
+
+    @Query("""
+SELECT c.name , c.startDate , o.title FROM Campaign c JOIN Offer o where c.campaignStatus = :status
+""")
+    List<CampaignDto> findcamping(@Param("status")CampaignStatus status);
+
+    boolean existsByIdAndOfferAdvertiserId(Long campaignId, Long profileId);
 }

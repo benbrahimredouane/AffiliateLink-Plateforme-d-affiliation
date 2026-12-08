@@ -1,91 +1,195 @@
-
 package com.affiliatelink.common.exception;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.core.AuthenticationException;
 
-import java.util.HashMap;
+import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private ProblemDetail createProblem(
+            HttpStatus status,
+            String title,
+            String detail,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(status, detail);
 
-    @ExceptionHandler(CampaignNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleCampaignNotFound(CampaignNotFoundException exception) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", exception.getMessage()));
+        problem.setTitle(title);
+        problem.setInstance(URI.create(request.getRequestURI()));
+
+        return problem;
+    }
+    @ExceptionHandler(ParticipationAlreadyExistsException.class)
+    public ProblemDetail hanlePartAlreadyExists(HttpServletRequest request , ParticipationAlreadyExistsException exception){
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "Participation Already there",
+                exception.getMessage(),
+                request
+        );
+    }
+    @ExceptionHandler(CampaignNotActiveException.class)
+    public ProblemDetail handleNotActive(HttpServletRequest request , CampaignNotActiveException exception ){
+        return createProblem(
+                HttpStatus.CONFLICT  ,
+                "Campaign Not Active " ,
+                exception.getMessage() ,
+                request);
+    }
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuthentication(HttpServletRequest request) {
+        return createProblem(
+                HttpStatus.UNAUTHORIZED,
+                "Authentication Failed",
+                "Invalid credentials or account is not active.",
+                request);
+    }
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ProblemDetail handleRefreshToken(InvalidRefreshTokenException exception, HttpServletRequest request){
+        return createProblem(
+                HttpStatus.UNAUTHORIZED ,
+                "Invalid Refresh Token",
+                "The refresh token is invalid, " +
+                        "expired, or has already been used "
+                ,request);
+
     }
 
-    @ExceptionHandler(PropertyReferenceException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidSort(PropertyReferenceException exception) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(Map.of("message", "Invalid sort property: " + exception.getPropertyName()));
+    @ExceptionHandler(CampaignNotFoundException.class)
+    public ProblemDetail handleCampaignNotFound(
+            CampaignNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "Campaign Not Found",
+                exception.getMessage(),
+                request
+        );
     }
 
     @ExceptionHandler(OfferNotFoundException.class)
-    public ResponseEntity<Map<String,String>> handleOffernoufound(
-            OfferNotFoundException exception
-    ){
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message","that offer not found"));
-    }
-    @ExceptionHandler(AdvertiserNotActiveException.class)
-    public ResponseEntity<Map<String,String>> handleAdvertisernotActive(
-            AdvertiserNotActiveException exception
-    ){
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message","that  advertiser not active"));
+    public ProblemDetail handleOfferNotFound(
+            OfferNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "Offer Not Found",
+                exception.getMessage(),
+                request
+        );
     }
 
     @ExceptionHandler(ProfileNotFoundException.class)
-    public ResponseEntity<Map<String, String>> handleProfileNotFound(
-            ProfileNotFoundException exception) {
+    public ProblemDetail handleProfileNotFound(
+            ProfileNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.NOT_FOUND,
+                "Profile Not Found",
+                exception.getMessage(),
+                request
+        );
+    }
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(Map.of("message", exception.getMessage()));
+    @ExceptionHandler(AdvertiserNotActiveException.class)
+    public ProblemDetail handleAdvertiserNotActive(
+            AdvertiserNotActiveException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "Advertiser Not Active",
+                exception.getMessage(),
+                request
+        );
     }
 
     @ExceptionHandler(StatusInvalidException.class)
-    public ResponseEntity<Map<String, String>> handleInvalidStatusTransition(
-            StatusInvalidException exception) {
-
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(Map.of("message", exception.getMessage()));
+    public ProblemDetail handleInvalidStatus(
+            StatusInvalidException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "Invalid Status Transition",
+                exception.getMessage(),
+                request
+        );
     }
 
-    @ExceptionHandler (EmailExistException.class)
-    public ResponseEntity<Map<String,String>> handleEmailExistException(
-            EmailExistException exception
-    ){
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error","email allready exists!"));
+    @ExceptionHandler(EmailExistException.class)
+    public ProblemDetail handleEmailExist(
+            EmailExistException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.CONFLICT,
+                "Email Already Exists",
+                exception.getMessage(),
+                request
+        );
     }
 
+    @ExceptionHandler(DateExpiredException.class)
+    public ProblemDetail handleDateExpired(
+            DateExpiredException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.BAD_REQUEST,
+                "Campaign Date Expired",
+                exception.getMessage(),
+                request
+        );
+    }
 
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail handleInvalidSort(
+            PropertyReferenceException exception,
+            HttpServletRequest request
+    ) {
+        return createProblem(
+                HttpStatus.BAD_REQUEST,
+                "Invalid Sort Property",
+                "Invalid sort property: " + exception.getPropertyName(),
+                request
+        );
+    }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleValidation(
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = createProblem(
+                HttpStatus.BAD_REQUEST,
+                "Validation Failed",
+                "One or more request fields are invalid.",
+                request
+        );
 
-        @ExceptionHandler(MethodArgumentNotValidException.class)
-        public ResponseEntity<Map<String, Object>> handleValidation(
-                MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new LinkedHashMap<>();
 
-            Map<String, String> errors = new HashMap<>();
+        exception.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
 
-            ex.getBindingResult().getFieldErrors().forEach(error ->
-                    errors.put(error.getField(), error.getDefaultMessage())
-            );
+        problem.setProperty("errors", errors);
 
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", "Validation failed");
-            response.put("errors", errors);
-
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
-                    .body(response);
-        }
-
-
+        return problem;
+    }
 }

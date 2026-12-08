@@ -1,0 +1,3 @@
+ALTER TABLE profile_profiles
+ALTER COLUMN created_at TYPE TIMESTAMP WITHOUT TIME ZONE
+USING created_at AT TIME ZONE 'UTC';

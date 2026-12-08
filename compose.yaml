@@ -11,5 +11,12 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8089:8080
+    depends_on:
+      - postgres
 volumes:
   postgres_data:

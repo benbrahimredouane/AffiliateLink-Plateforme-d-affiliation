@@ -1,5 +1,6 @@
 package com.affiliatelink.offer.model;
 
+import com.affiliatelink.common.exception.DateExpiredException;
 import com.affiliatelink.common.exception.StatusInvalidException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -73,7 +74,7 @@ public class Campaign {
         }
 
         if (newStatus == CampaignStatus.ACTIVE && endDate.isBefore(LocalDate.now())) {
-            throw new StatusInvalidException("the end date has passed, this campaign cannot be activated");
+            throw new DateExpiredException("the end date has passed, this campaign cannot be activated");
         }
 
         this.campaignStatus = newStatus;

@@ -1,0 +1,17 @@
+package com.affiliatelink.offer;
+
+import com.affiliatelink.offer.service.CampaignService;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OfferApiImp  implements OfferApi{
+    private final CampaignService campaignService;
+
+    public OfferApiImp(CampaignService campaignService) {
+        this.campaignService = campaignService;
+    }
+
+    public boolean estcampaignactive(Long campaignId){
+       return campaignService.estcampaignactive(campaignId);
+    }
+}

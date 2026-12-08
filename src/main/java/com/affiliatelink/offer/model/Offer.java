@@ -1,17 +1,13 @@
 package com.affiliatelink.offer.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import lombok.Setter;
 
 @Entity
 @Table(name = "offer_offers")
@@ -44,6 +40,7 @@ public class Offer {
     @Column(name = "created_at",nullable = false ,updatable = false)
     private LocalDateTime createdAt;
 
+//    CascadeType
     @OneToMany(mappedBy = "offer")
     private List<Campaign> campaigns = new ArrayList<>();
 
