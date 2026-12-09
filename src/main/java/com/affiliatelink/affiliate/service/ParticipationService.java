@@ -5,5 +5,5 @@ import com.affiliatelink.affiliate.model.Participation;
 
 public interface ParticipationService {
     public CreatePartRes rejoinder(Long publisherId ,Long campaignId);
-    public Participation findByCodeIsEndingWith(String code);
+
 }

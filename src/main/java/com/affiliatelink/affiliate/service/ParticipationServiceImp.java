@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -53,14 +54,14 @@ public class ParticipationServiceImp implements ParticipationService {
 
     @Transactional
     public Participation findByCodeIsEndingWith(String code){
-        List<Participation> participation = participationRepository.findByCodeIsEndingWith(code);
+        Optional<Participation> participation = participationRepository.findByAffiliateLinkIsEndingWith(code);
 
         if (participation.isEmpty()){
             throw new ParticipationNotFoundException("code participation not exist");
-        } else if (!participation.get(0).isActive()) {
+        } else if (!participation.get().isActive()) {
             throw new ParticipationNotActiveException("participation not active");
 
         }
-        return participation.get(0);
+        return participation.get();
     }
 }

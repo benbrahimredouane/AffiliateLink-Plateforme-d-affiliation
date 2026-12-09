@@ -4,7 +4,9 @@ import com.affiliatelink.affiliate.dto.clicktrack.ClickTrackRes;
 import com.affiliatelink.affiliate.model.Click;
 import com.affiliatelink.affiliate.model.Participation;
 import com.affiliatelink.affiliate.repository.ClickRepository;
+import com.affiliatelink.affiliate.repository.ParticipationRepository;
 import com.affiliatelink.common.exception.CampaignNotActiveException;
+import com.affiliatelink.common.exception.ParticipationNotFoundException;
 import com.affiliatelink.offer.OfferApi;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,21 +16,25 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class TrackingServiceImp implements TrackingService{
-    private final ParticipationService participationService;
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
+    private final ParticipationRepository participationRepository;
 
     @Transactional
     public ClickTrackRes enregisterClick(String code , String ip){
 
-        Participation participation = participationService.findByCodeIsEndingWith(code);
+        Optional<Participation> participation = participationRepository.findByAffiliateLinkIsEndingWith(code);
+        if (participation.isEmpty()){
+            throw new ParticipationNotFoundException("this participation not exists");
+        }
 
-        if (!offerApi.estcampaignactive(participation.getCampaignId())){
+        if (!offerApi.estcampaignactive(participation.get().getCampaignId())){
             throw new CampaignNotActiveException("the campaign is not active");
         }
 
@@ -40,25 +46,26 @@ public class TrackingServiceImp implements TrackingService{
         LocalDateTime a10min_ago = LocalDateTime.now().minusMinutes(10);
 
         boolean alreadyClicked = clickRepository.existsByParticipation_idAndHashedIpAndCreatedAtAfter(
-                participation.getId(), hashedIp ,a10min_ago
+                participation.get().getId(), hashedIp ,a10min_ago
         );
 
         boolean billable = !alreadyClicked;
 
         Click click = new Click();
         click.setClickId(UUID.randomUUID().toString());
-        click.setParticipation(participation);
+        click.setParticipation(participation.get());
         click.setBillable(billable);
         click.setHashedIp(hashedIp);
 
         //click facturable recent ?
         // check meme ip hache , meme lien  < 10 min
         //enregister le click non facturable
-        //enregister le click mais n est pas facturable
+        //enregister le click mais n'est pas facturable
 
 
         Click savedClick = clickRepository.save(click);
-        return new ClickTrackRes(savedClick.getClickId(), savedClick.isBillable());
+        String url = offerApi.findCampaignDestinationUrl(participation.get().getCampaignId());
+        return new ClickTrackRes(savedClick.getClickId(), url);
 
     }
 

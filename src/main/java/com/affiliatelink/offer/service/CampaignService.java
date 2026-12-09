@@ -11,4 +11,5 @@ public interface CampaignService {
     public List<CreateCampaignRes> findByStatus(CampaignStatus status);
     public void changeStatus(Long id, CampaignStatus newStatus);
     public boolean estcampaignactive(Long campaignId);
+    public String findCampaignDestinationUrl(Long campaignId);
 }
