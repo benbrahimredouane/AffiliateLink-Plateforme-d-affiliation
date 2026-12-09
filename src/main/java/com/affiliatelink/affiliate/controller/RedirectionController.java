@@ -21,7 +21,7 @@ public class RedirectionController {
     private final TrackingService trackingService;
 
     @GetMapping("/{code}")
-    public ResponseEntity<Object> enregistrerClic(@PathVariable("code") String code , HttpServletRequest request){
+    public ResponseEntity<ClickTrackRes> enregistrerClic(@PathVariable("code") String code , HttpServletRequest request){
         String ipAdress = request.getRemoteAddr();
         String Urlcode = code;
 
@@ -34,7 +34,7 @@ public class RedirectionController {
                 .encode()
                 .toUri();
 
-        return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION , redirectUrl.toString() ).build();
+        return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION , redirectUrl.toString() ).body(click);
 
     }
 }
