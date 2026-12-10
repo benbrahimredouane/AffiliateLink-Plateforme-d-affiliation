@@ -9,6 +9,7 @@ import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.ParticipationNotFoundException;
 import com.affiliatelink.offer.OfferApi;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TrackingServiceImp implements TrackingService{
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
@@ -65,6 +67,18 @@ public class TrackingServiceImp implements TrackingService{
 
         Click savedClick = clickRepository.save(click);
         String url = offerApi.findCampaignDestinationUrl(participation.get().getCampaignId());
+
+        Participation newParticipation = participation.get();
+
+        Long oldclicks = newParticipation.getClicks();
+        participationRepository.incrementClicks(newParticipation.getId());
+        Long newClicks = newParticipation.getClicks();
+
+        //créer commission(click)
+        //commission service + commission repository
+
+        //save the click in cookies
+
         return new ClickTrackRes(savedClick.getClickId(), url);
 
     }

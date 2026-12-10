@@ -2,6 +2,9 @@ package com.affiliatelink.affiliate.repository;
 
 import com.affiliatelink.affiliate.model.Participation;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -9,4 +12,8 @@ import java.util.Optional;
 public interface ParticipationRepository extends JpaRepository<Participation,Long> {
    public boolean existsByPublisherIdAndCampaignId(Long publisherId , Long campaignId);
    public Optional<Participation> findByAffiliateLinkIsEndingWith(String code);
+
+   @Modifying
+   @Query("UPDATE Participation p set p.clicks = p.clicks + 1 where id = :id")
+   public void incrementClicks(@Param("id") Long id);
 }
