@@ -39,6 +39,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.springframework.dao.DataIntegrityViolationException;
 
+import org.springframework.security.test.context.support.WithMockUser;
+
+
+
 @SpringBootTest
 @Testcontainers
 @Transactional
@@ -320,6 +324,7 @@ class AffiliateLinkPostgresIntegrationTest {
     // =========================
 
     @Test
+    @WithMockUser(roles = "ADVERTISER")
     void shouldCreateOfferAndCampaignWithRealDatabase() {
 
         AdvertiserProfile advertiser = createAdvertiser(

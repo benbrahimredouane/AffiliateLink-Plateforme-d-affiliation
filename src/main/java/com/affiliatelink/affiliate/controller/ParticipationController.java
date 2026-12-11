@@ -1,7 +1,7 @@
 package com.affiliatelink.affiliate.controller;
 
-import com.affiliatelink.affiliate.dto.CreatePartReq;
-import com.affiliatelink.affiliate.dto.CreatePartRes;
+import com.affiliatelink.affiliate.dto.partcipation.CreatePartReq;
+import com.affiliatelink.affiliate.dto.partcipation.CreatePartRes;
 import com.affiliatelink.affiliate.service.ParticipationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

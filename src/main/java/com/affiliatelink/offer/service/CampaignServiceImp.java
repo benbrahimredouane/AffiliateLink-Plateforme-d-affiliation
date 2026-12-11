@@ -98,4 +98,8 @@ public class CampaignServiceImp implements  CampaignService {
         return true;
 
     }
+    @Transactional(readOnly = true)
+    public String findCampaignDestinationUrl(Long campaignId){
+        return campaignRepository.findNameOfUrlById(campaignId);
+    }
 }

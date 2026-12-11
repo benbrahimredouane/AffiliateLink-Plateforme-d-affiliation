@@ -65,7 +65,7 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/**","/error").permitAll()
 
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -77,7 +77,8 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/offers",
                                 "/api/offers/**",
-                                "/api/campaigns"
+                                "/api/campaigns",
+                                "/r/**"
                         ).permitAll()
 
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface CampaignRepository extends JpaRepository<Campaign, Long> {
@@ -24,4 +25,7 @@ SELECT c.name , c.startDate , o.title FROM Campaign c JOIN Offer o where c.campa
     List<CampaignDto> findcamping(@Param("status")CampaignStatus status);
 
     boolean existsByIdAndOfferAdvertiserId(Long campaignId, Long profileId);
+
+        @Query("SELECT o.landingUrl FROM Campaign c join c.offer o WHERE c.id =  :id")
+        String findNameOfUrlById(@Param("id") Long id);
 }
