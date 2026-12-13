@@ -46,6 +46,8 @@ public class GlobalExceptionHandler {
                 exception.getMessage(),
                 request
         );
+
+
     }    @ExceptionHandler(ParticipationAlreadyExistsException.class)
     public ProblemDetail hanlePartAlreadyExists(HttpServletRequest request , ParticipationAlreadyExistsException exception){
         return createProblem(
@@ -54,6 +56,25 @@ public class GlobalExceptionHandler {
                 exception.getMessage(),
                 request
         );
+    }
+    @ExceptionHandler(ClickNotFoundException.class)
+    public ProblemDetail handleClickNotFound(HttpServletRequest request, ClickNotFoundException exception) {
+        return createProblem(HttpStatus.NOT_FOUND, "Click Not Found", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(NotCampaignOwnerException.class)
+    public ProblemDetail handleNotCampaignOwner(HttpServletRequest request, NotCampaignOwnerException exception) {
+        return createProblem(HttpStatus.FORBIDDEN, "Not Your Campaign", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(AttributionWindowExpiredException.class)
+    public ProblemDetail handleAttributionExpired(HttpServletRequest request, AttributionWindowExpiredException exception) {
+        return createProblem(HttpStatus.CONFLICT, "Attribution Window Expired", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(ConversionTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(HttpServletRequest request, ConversionTypeMismatchException exception) {
+        return createProblem(HttpStatus.CONFLICT, "Conversion Type Mismatch", exception.getMessage(), request);
     }
     @ExceptionHandler(CampaignNotActiveException.class)
     public ProblemDetail handleNotActive(HttpServletRequest request , CampaignNotActiveException exception ){
