@@ -12,10 +12,15 @@ public class OfferApiImp  implements OfferApi{
     }
 
     public boolean estcampaignactive(Long campaignId){
-       return campaignService.estcampaignactive(campaignId);
+        return campaignService.estcampaignactive(campaignId);
     }
     @Override
     public String findCampaignDestinationUrl(Long campaignId) {
         return campaignService.findCampaignDestinationUrl(campaignId);
+    }
+
+    @Override
+    public CampaignRules findCampaignRules(Long campaignId) {
+        return campaignService.findCampaignRules(campaignId);
     }
 }

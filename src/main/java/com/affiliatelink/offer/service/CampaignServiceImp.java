@@ -4,6 +4,7 @@ import com.affiliatelink.common.exception.AdvertiserNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotFoundException;
 import com.affiliatelink.common.exception.OfferNotFoundException;
+import com.affiliatelink.offer.CampaignRules;
 import com.affiliatelink.offer.dto.CampaignDto;
 import com.affiliatelink.offer.dto.CreateCampaignReq;
 import com.affiliatelink.offer.dto.CreateCampaignRes;
@@ -101,5 +102,12 @@ public class CampaignServiceImp implements  CampaignService {
     @Transactional(readOnly = true)
     public String findCampaignDestinationUrl(Long campaignId){
         return campaignRepository.findNameOfUrlById(campaignId);
+    }
+
+    @Transactional(readOnly = true)
+    public CampaignRules findCampaignRules(Long campaignId) {
+        Campaign campaign = campaignRepository.findById(campaignId)
+                .orElseThrow(() -> new CampaignNotFoundException("this campaign not exists"));
+        return new CampaignRules(campaign.getOffer().getAdvertiserId(), campaign.getPayoutModel().name());
     }
 }

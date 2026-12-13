@@ -35,6 +35,9 @@ public class TrackingServiceImp implements TrackingService{
         if (participation.isEmpty()){
             throw new ParticipationNotFoundException("this participation not exists");
         }
+        if (!participation.get().isActive()) {
+            throw new ParticipationNotFoundException("this participation not exists");
+        }
 
         if (!offerApi.estcampaignactive(participation.get().getCampaignId())){
             throw new CampaignNotActiveException("the campaign is not active");
