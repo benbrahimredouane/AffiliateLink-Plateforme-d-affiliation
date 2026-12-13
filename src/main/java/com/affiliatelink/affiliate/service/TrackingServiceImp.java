@@ -70,8 +70,12 @@ public class TrackingServiceImp implements TrackingService{
 
         Participation newParticipation = participation.get();
 
-        Long oldclicks = newParticipation.getClicks();
+
         participationRepository.incrementClicks(newParticipation.getId());
+//        if(savedClick.isBillable()){
+//
+//        }
+
         Long newClicks = newParticipation.getClicks();
 
         //créer commission(click)

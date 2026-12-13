@@ -14,6 +14,6 @@ public interface ParticipationRepository extends JpaRepository<Participation,Lon
    public Optional<Participation> findByAffiliateLinkIsEndingWith(String code);
 
    @Modifying
-   @Query("UPDATE Participation p set p.clicks = p.clicks + 1 where id = :id")
+   @Query("UPDATE Participation p set p.clicks = p.clicks + 1 where p.id = :id")
    public void incrementClicks(@Param("id") Long id);
 }

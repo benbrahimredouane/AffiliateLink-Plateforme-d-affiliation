@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,28 +22,26 @@ import java.util.Optional;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/r")
-
 public class RedirectionController {
     private final TrackingService trackingService;
 
     @GetMapping("/{code}")
-    public ResponseEntity<ClickTrackRes> enregistrerClic(@PathVariable("code") String code , HttpServletRequest request){
+    public ResponseEntity<Void> enregistrerClic(@PathVariable("code") String code,
+                                                HttpServletRequest request) {
+        String purpose = request.getHeader("Sec-Purpose");
+        String legacyPurpose = request.getHeader("Purpose");
+        if ((purpose != null && purpose.contains("prefetch"))
+                || "prefetch".equalsIgnoreCase(legacyPurpose)) {
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build(); // don't track
+        }
 
-        String ipAdress = request.getRemoteAddr();
-        String Urlcode = code;
-
-        ClickTrackRes click = trackingService.enregisterClick(Urlcode , ipAdress);
-
+        ClickTrackRes click = trackingService.enregisterClick(code, request.getRemoteAddr());
 
         URI redirectUrl = UriComponentsBuilder
                 .fromUriString(click.destinationUrl())
-                .queryParam("aff_click_id" , click.clickId())
-                .build()
-                .encode()
-                .toUri();
+                .queryParam("aff_click_id", click.clickId())
+                .build().encode().toUri();
 
-
-        return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION , redirectUrl.toString() ).body(click);
-
+        return ResponseEntity.status(HttpStatus.FOUND).location(redirectUrl).build();
     }
 }

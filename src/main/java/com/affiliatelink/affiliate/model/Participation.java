@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -24,8 +23,8 @@ public class Participation {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(precision = 19 , scale = 4)
-    private Long clicks;
+    @Column(nullable = false)
+    private Long clicks = 0L;
 
     @Column(nullable = false)
     private Long publisherId;
