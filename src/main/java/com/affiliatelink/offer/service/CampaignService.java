@@ -14,4 +14,5 @@ public interface CampaignService {
     public boolean estcampaignactive(Long campaignId);
     public String findCampaignDestinationUrl(Long campaignId);
     public CampaignRules findCampaignRules(Long campaignId);
+    public CampaignRules lockCampaignRules(Long campaignId);
 }
