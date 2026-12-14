@@ -57,6 +57,15 @@ public class GlobalExceptionHandler {
                 request
         );
     }
+    @ExceptionHandler(BudgetExhaustedException.class)
+    public ProblemDetail handleBudgetExhausted(HttpServletRequest request, BudgetExhaustedException exception) {
+        return createProblem(HttpStatus.CONFLICT, "Budget Exhausted", exception.getMessage(), request);
+    }
+
+    @ExceptionHandler(MissingOrderAmountException.class)
+    public ProblemDetail handleMissingOrderAmount(HttpServletRequest request, MissingOrderAmountException exception) {
+        return createProblem(HttpStatus.BAD_REQUEST, "Order Amount Required", exception.getMessage(), request);
+    }
     @ExceptionHandler(ClickNotFoundException.class)
     public ProblemDetail handleClickNotFound(HttpServletRequest request, ClickNotFoundException exception) {
         return createProblem(HttpStatus.NOT_FOUND, "Click Not Found", exception.getMessage(), request);

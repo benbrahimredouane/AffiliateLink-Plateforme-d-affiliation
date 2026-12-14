@@ -29,6 +29,7 @@ public class ConversionServiceImp implements ConversionService {
     private final ConversionRepository conversionRepository;
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
+    private final CommissionService commissionService;
 
     @Transactional
     public PostbackResult enregistrer(Long advertiserId, PostbackReq req) {
@@ -66,11 +67,14 @@ public class ConversionServiceImp implements ConversionService {
         conversion.setAdvertiserId(advertiserId);
         conversion.setOrderId(req.orderId());
         conversion.setType(req.type());
+        conversion.setOrderAmount(req.orderAmount());
 
         // flush now: if two identical requests arrive together, the unique constraint rejects the second one here
         Conversion saved = conversionRepository.saveAndFlush(conversion);
 
-        // budget + commission (feature 4) will be added here
+        // reserve the budget (locks the campaign) and create the EN_ATTENTE commission;
+        // if the budget is not enough this throws, and the conversion above is rolled back
+        commissionService.creerPourConversion(saved);
 
         return new PostbackResult(toRes(saved), true);
     }
