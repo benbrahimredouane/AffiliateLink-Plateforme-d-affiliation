@@ -19,6 +19,7 @@ public interface CampaignRepository extends JpaRepository<Campaign, Long> {
     List<Campaign> findByCampaignStatus(CampaignStatus status);
     List<Campaign> findByOfferIdAndCampaignStatusAndIdNot(Long offerId, CampaignStatus status, Long id);
     List<Campaign> findByOfferAdvertiserIdAndCampaignStatus(Long advertiserId, CampaignStatus status);
+    List<Campaign> findByIdAndCampaignStatus(Long id , CampaignStatus status);
 
 //    Afficher la liste des campagnes publicitaires (nom de la campagne, date de début, nom de l'offre) dont la date de début est comprise entre deux dates et dont le statut
 

@@ -1,20 +1,31 @@
 package com.affiliatelink.affiliate.service;
 
+import com.affiliatelink.affiliate.dto.commission.CommissionReq;
 import com.affiliatelink.affiliate.model.Click;
 import com.affiliatelink.affiliate.model.Commission;
+import com.affiliatelink.affiliate.model.CommissionStatus;
 import com.affiliatelink.affiliate.model.Conversion;
 import com.affiliatelink.affiliate.repository.CommissionRepository;
+import com.affiliatelink.common.exception.CommissionAlreadyHandledException;
+import com.affiliatelink.common.exception.CommissionNotFoundException;
+import com.affiliatelink.common.exception.InvalidCommissionDicesstionException;
+import com.affiliatelink.common.exception.NotCampaignOwnerException;
+import com.affiliatelink.offer.CampaignRules;
+import com.affiliatelink.offer.OfferApi;
+import com.affiliatelink.offer.model.Campaign;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class CommissionServiceImp implements CommissionService {
     private final CommissionRepository commissionRepository;
     private final BudgetService budgetService;
+    private final OfferApi offerApi;
 
     // CPC: one commission per billable click
     @Transactional
@@ -44,4 +55,39 @@ public class CommissionServiceImp implements CommissionService {
         commission.setAmount(amount);
         return commissionRepository.save(commission);
     }
+    @Transactional
+    public void decider(Long advertiserId , Long  commissionId , CommissionReq req){
+        Commission commission = commissionRepository.findById(commissionId).orElseThrow(
+                ()->new CommissionNotFoundException("this commission not found")
+        );
+
+        CampaignRules rules = offerApi.lockCampaignRules(commission.getCampaignId());
+
+        if (!rules.advertiserId().equals(advertiserId)){
+            throw new NotCampaignOwnerException("you cannot decide this commission");
+
+        }
+
+        if(commission.getStatus() != CommissionStatus.EN_ATTENTE){
+            throw new CommissionAlreadyHandledException("this commission already handled !");
+        }
+        if(req.dission() == CommissionStatus.VALIDEE){
+            commission.setStatus(CommissionStatus.VALIDEE);
+
+
+        } else if (req.dission() == CommissionStatus.REFUSEE) {
+            if(req.motif() == null || req.motif().isBlank()){
+                throw new InvalidCommissionDicesstionException("motif is required when refusing a commission");
+            }
+            commission.setStatus(CommissionStatus.REFUSEE);
+            commission.setRejectionReason(req.motif());
+
+            
+        }
+        commissionRepository.save(commission);
+
+
+
+    }
+
 }
