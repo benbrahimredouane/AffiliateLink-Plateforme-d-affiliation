@@ -17,10 +17,6 @@ public class AdminProfileController {
         this.adminProfileService = adminProfileService;
     }
 
-    @GetMapping("/hiii")
-    String he(){
-        return "hi admin working";
-    }
    @PatchMapping("/profiles/{id}/status")
     ResponseEntity<?> changeStatus(@PathVariable("id") Long id ,@Valid @RequestBody ChangeStatusReq req){
 

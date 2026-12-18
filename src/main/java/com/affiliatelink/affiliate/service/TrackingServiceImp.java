@@ -27,6 +27,7 @@ public class TrackingServiceImp implements TrackingService{
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
     private final ParticipationRepository participationRepository;
+    private final CommissionService commissionService;
 
     @Transactional
     public ClickTrackRes enregisterClick(String code , String ip){
@@ -35,6 +36,7 @@ public class TrackingServiceImp implements TrackingService{
         if (participation.isEmpty()){
             throw new ParticipationNotFoundException("this participation not exists");
         }
+        // a deactivated participation (paused / archived campaign, suspended advertiser) no longer redirects
         if (!participation.get().isActive()) {
             throw new ParticipationNotFoundException("this participation not exists");
         }
@@ -75,14 +77,12 @@ public class TrackingServiceImp implements TrackingService{
 
 
         participationRepository.incrementClicks(newParticipation.getId());
-//        if(savedClick.isBillable()){
-//
-//        }
 
-        Long newClicks = newParticipation.getClicks();
-
-        //créer commission(click)
-        //commission service + commission repository
+        // CPC: only a billable click creates a commission (the campaign is locked while the budget is checked)
+        if (savedClick.isBillable()
+                && offerApi.findCampaignRules(newParticipation.getCampaignId()).payoutModel().equals("CPC")) {
+            commissionService.creerPourClick(savedClick);
+        }
 
         //save the click in cookies
 

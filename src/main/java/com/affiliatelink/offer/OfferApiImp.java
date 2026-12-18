@@ -23,4 +23,9 @@ public class OfferApiImp  implements OfferApi{
     public CampaignRules findCampaignRules(Long campaignId) {
         return campaignService.findCampaignRules(campaignId);
     }
+
+    @Override
+    public CampaignRules lockCampaignRules(Long campaignId) {
+        return campaignService.lockCampaignRules(campaignId);
+    }
 }

@@ -4,12 +4,15 @@ import com.affiliatelink.offer.dto.CampaignDto;
 import com.affiliatelink.offer.model.Campaign;
 import com.affiliatelink.offer.model.CampaignStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface CampaignRepository extends JpaRepository<Campaign, Long> {
     @EntityGraph(attributePaths = "offer")
@@ -26,6 +29,10 @@ SELECT c.name , c.startDate , o.title FROM Campaign c JOIN Offer o where c.campa
 
     boolean existsByIdAndOfferAdvertiserId(Long campaignId, Long profileId);
 
-        @Query("SELECT o.landingUrl FROM Campaign c join c.offer o WHERE c.id =  :id")
-        String findNameOfUrlById(@Param("id") Long id);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM Campaign c WHERE c.id = :id")
+    Optional<Campaign> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("SELECT o.landingUrl FROM Campaign c join c.offer o WHERE c.id =  :id")
+    String findNameOfUrlById(@Param("id") Long id);
 }

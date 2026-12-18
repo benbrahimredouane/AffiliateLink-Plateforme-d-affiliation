@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -31,6 +32,9 @@ public class Conversion {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private ConversionType type;
+
+    @Column(name = "order_amount", precision = 12, scale = 2)
+    private BigDecimal orderAmount;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

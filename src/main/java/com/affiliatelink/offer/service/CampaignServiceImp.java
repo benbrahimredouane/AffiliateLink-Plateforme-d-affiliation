@@ -108,6 +108,23 @@ public class CampaignServiceImp implements  CampaignService {
     public CampaignRules findCampaignRules(Long campaignId) {
         Campaign campaign = campaignRepository.findById(campaignId)
                 .orElseThrow(() -> new CampaignNotFoundException("this campaign not exists"));
-        return new CampaignRules(campaign.getOffer().getAdvertiserId(), campaign.getPayoutModel().name());
+        return toRules(campaign);
+    }
+
+    // not readOnly: it joins the transaction of the caller and keeps the row lock until that transaction ends
+    @Transactional
+    public CampaignRules lockCampaignRules(Long campaignId) {
+        Campaign campaign = campaignRepository.findByIdForUpdate(campaignId)
+                .orElseThrow(() -> new CampaignNotFoundException("this campaign not exists"));
+        return toRules(campaign);
+    }
+
+    private CampaignRules toRules(Campaign campaign) {
+        return new CampaignRules(
+                campaign.getOffer().getAdvertiserId(),
+                campaign.getPayoutModel().name(),
+                campaign.getPayoutValue(),
+                campaign.getBudget()
+        );
     }
 }
