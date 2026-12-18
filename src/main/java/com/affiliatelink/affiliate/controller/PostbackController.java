@@ -4,6 +4,7 @@ import com.affiliatelink.affiliate.dto.postback.PostbackReq;
 import com.affiliatelink.affiliate.dto.postback.PostbackRes;
 import com.affiliatelink.affiliate.dto.postback.PostbackResult;
 import com.affiliatelink.affiliate.service.ConversionService;
+import com.affiliatelink.affiliate.service.PostbackRateLimiter;
 import com.affiliatelink.profile.security.model.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PostbackController {
     private final ConversionService conversionService;
+    private final PostbackRateLimiter postbackRateLimiter;
 
     @PreAuthorize("hasRole('ADVERTISER')")
     @PostMapping("/postbacks")
@@ -29,7 +31,10 @@ public class PostbackController {
                                                 @Valid @RequestBody PostbackReq req) {
         Long advertiserId = auth.getProfileId();
 
+        postbackRateLimiter.checkLimit(advertiserId);
+
         PostbackResult result;
+
         try {
             result = conversionService.enregistrer(advertiserId, req);
         } catch (DataIntegrityViolationException exception) {
