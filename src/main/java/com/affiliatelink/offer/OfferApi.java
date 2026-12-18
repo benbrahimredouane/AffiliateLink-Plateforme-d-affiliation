@@ -1,7 +1,12 @@
 package com.affiliatelink.offer;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface OfferApi {
     boolean estcampaignactive(Long campaignId);
+
+    Page<CampaignDashboardInfo> findCampaignsForAdvertiserDashboard(Long advertiserId, Pageable pageable);
 
     String findCampaignDestinationUrl(Long campaignId);
 

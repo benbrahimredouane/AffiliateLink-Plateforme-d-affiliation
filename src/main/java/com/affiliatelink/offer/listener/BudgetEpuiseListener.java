@@ -1,6 +1,6 @@
 package com.affiliatelink.offer.listener;
 
-import com.affiliatelink.affiliate.BudgetEpuise;
+import com.affiliatelink.common.event.BudgetEpuise;
 import com.affiliatelink.offer.model.Campaign;
 import com.affiliatelink.offer.model.CampaignStatus;
 import com.affiliatelink.offer.repository.CampaignRepository;

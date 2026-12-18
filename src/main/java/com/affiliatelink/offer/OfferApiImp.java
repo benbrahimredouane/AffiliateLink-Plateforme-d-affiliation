@@ -1,5 +1,8 @@
 package com.affiliatelink.offer;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.affiliatelink.offer.service.CampaignService;
 import org.springframework.stereotype.Component;
 
@@ -9,6 +12,10 @@ public class OfferApiImp  implements OfferApi{
 
     public OfferApiImp(CampaignService campaignService) {
         this.campaignService = campaignService;
+    }
+
+    public Page<CampaignDashboardInfo> findCampaignsForAdvertiserDashboard(Long advertiserId, Pageable pageable) {
+        return campaignService.findCampaignsForAdvertiserDashboard(advertiserId, pageable);
     }
 
     public boolean estcampaignactive(Long campaignId){

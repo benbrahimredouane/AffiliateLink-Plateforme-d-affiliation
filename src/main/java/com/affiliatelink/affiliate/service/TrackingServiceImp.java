@@ -84,7 +84,7 @@ public class TrackingServiceImp implements TrackingService{
             commissionService.creerPourClick(savedClick);
         }
 
-        //save the click in cookies
+
 
         return new ClickTrackRes(savedClick.getClickId(), url);
 

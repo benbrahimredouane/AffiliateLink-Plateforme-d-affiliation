@@ -6,4 +6,5 @@ public record RejectedCommissionRes(
         Long commissionId,
         BigDecimal amount,
         String motif
+) {
 }
