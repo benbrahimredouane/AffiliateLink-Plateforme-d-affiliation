@@ -19,4 +19,8 @@ public interface ParticipationRepository extends JpaRepository<Participation,Lon
    @Modifying
    @Query("UPDATE Participation p set p.clicks = p.clicks + 1 where p.id = :id")
    public void incrementClicks(@Param("id") Long id);
+
+   @Modifying
+   @Query("UPDATE Participation p SET p.active = false WHERE p.campaignId = :campaignId AND p.active = true")
+   void deactivateByCampaignId(@Param("campaignId") Long campaignId);
 }

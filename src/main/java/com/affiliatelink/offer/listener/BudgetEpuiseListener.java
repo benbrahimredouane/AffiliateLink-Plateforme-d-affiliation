@@ -1,12 +1,15 @@
 package com.affiliatelink.offer.listener;
 
 import com.affiliatelink.common.event.BudgetEpuise;
+import com.affiliatelink.common.event.CampaignStopped;
 import com.affiliatelink.offer.model.Campaign;
 import com.affiliatelink.offer.model.CampaignStatus;
 import com.affiliatelink.offer.repository.CampaignRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -15,15 +18,17 @@ import java.util.List;
 public class BudgetEpuiseListener {
 
     private final CampaignRepository campaignRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     @ApplicationModuleListener
+    @Transactional
     public void on(BudgetEpuise event) {
         List<Campaign> activeCampaigns = campaignRepository
-                .findByIdAndCampaignStatus(event.campaignId() , CampaignStatus.ACTIVE);
+                .findByIdAndCampaignStatus(event.campaignId(), CampaignStatus.ACTIVE);
 
         for (Campaign campaign : activeCampaigns) {
             campaign.changeStatus(CampaignStatus.PAUSED);
+            eventPublisher.publishEvent(new CampaignStopped(campaign.getId()));
         }
     }
-
 }

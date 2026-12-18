@@ -1,8 +1,2 @@
-
-@ApplicationModule(
-        type = ApplicationModule.Type.OPEN
-)
+@org.springframework.modulith.NamedInterface("events")
 package com.affiliatelink.common.event;
-
-
-import org.springframework.modulith.ApplicationModule;

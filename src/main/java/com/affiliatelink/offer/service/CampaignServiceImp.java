@@ -1,5 +1,6 @@
 package com.affiliatelink.offer.service;
 
+import com.affiliatelink.common.event.CampaignStopped;
 import com.affiliatelink.common.exception.AdvertiserNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotFoundException;
@@ -16,6 +17,7 @@ import com.affiliatelink.offer.model.Offer;
 import com.affiliatelink.offer.repository.CampaignRepository;
 import com.affiliatelink.offer.repository.OfferRepository;
 import com.affiliatelink.profile.ProfileApi;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.parameters.P;
@@ -34,13 +36,16 @@ public class CampaignServiceImp implements  CampaignService {
     private final OfferRepository offerRepository;
     private final CampaignMapper campaignMapper;
     private final ProfileApi profileApi;
+    private final ApplicationEventPublisher eventPublisher;
 
     public CampaignServiceImp(CampaignRepository campaignRepository, OfferRepository offerRepository,
-                              CampaignMapper campaignMapper, ProfileApi profileApi) {
+                              CampaignMapper campaignMapper, ProfileApi profileApi,
+                              ApplicationEventPublisher eventPublisher) {
         this.campaignRepository = campaignRepository;
         this.offerRepository = offerRepository;
         this.campaignMapper = campaignMapper;
         this.profileApi = profileApi;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -81,11 +86,16 @@ public class CampaignServiceImp implements  CampaignService {
 
             for (Campaign other : others) {
                 other.changeStatus(CampaignStatus.PAUSED);
+                eventPublisher.publishEvent(new CampaignStopped(other.getId()));
             }
             campaignRepository.flush();   // the pause reaches the database before the activation
         }
 
         campaign.changeStatus(newStatus);
+
+        if (newStatus == CampaignStatus.PAUSED || newStatus == CampaignStatus.ENDED) {
+            eventPublisher.publishEvent(new CampaignStopped(campaign.getId()));
+        }
     }
     @Transactional
     public List<CampaignDto>  findthedata(CampaignStatus status, LocalDate sdate , LocalDate edate){
