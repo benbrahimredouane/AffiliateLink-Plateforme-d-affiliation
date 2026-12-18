@@ -1,6 +1,6 @@
 package com.affiliatelink.affiliate.service;
 
-import com.affiliatelink.affiliate.BudgetEpuise;
+import com.affiliatelink.common.event.BudgetEpuise;
 import com.affiliatelink.affiliate.repository.CommissionRepository;
 import com.affiliatelink.common.exception.BudgetExhaustedException;
 import com.affiliatelink.common.exception.MissingOrderAmountException;

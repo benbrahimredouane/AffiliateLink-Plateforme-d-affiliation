@@ -4,6 +4,7 @@ import com.affiliatelink.common.exception.AdvertiserNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.CampaignNotFoundException;
 import com.affiliatelink.common.exception.OfferNotFoundException;
+import com.affiliatelink.offer.CampaignDashboardInfo;
 import com.affiliatelink.offer.CampaignRules;
 import com.affiliatelink.offer.dto.CampaignDto;
 import com.affiliatelink.offer.dto.CreateCampaignReq;
@@ -23,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class CampaignServiceImp implements  CampaignService {
@@ -55,6 +58,11 @@ public class CampaignServiceImp implements  CampaignService {
 
         return campaignMapper.toRes(campaignRepository.save(campaign));
     }
+    @Transactional(readOnly = true)
+    public Page<CampaignDashboardInfo> findCampaignsForAdvertiserDashboard(Long advertiserId, Pageable pageable) {
+        return campaignRepository.findDashboardByAdvertiserId(advertiserId, pageable);
+    }
+
     @Transactional(readOnly = true)
     public List<CreateCampaignRes> findByStatus(CampaignStatus status) {
         return campaignRepository.findByCampaignStatus(status).stream()

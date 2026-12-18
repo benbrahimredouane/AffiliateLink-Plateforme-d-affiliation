@@ -8,8 +8,11 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface ParticipationRepository extends JpaRepository<Participation,Long> {
+   Page<Participation> findByPublisherId(Long publisherId, Pageable pageable);
    public boolean existsByPublisherIdAndCampaignId(Long publisherId , Long campaignId);
    public Optional<Participation> findByAffiliateLinkIsEndingWith(String code);
 

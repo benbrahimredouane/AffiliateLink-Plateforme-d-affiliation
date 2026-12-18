@@ -9,4 +9,8 @@
         public boolean existsByParticipation_idAndHashedIpAndCreatedAtAfter(
                 Long participationId , String hashedIp , LocalDateTime date
         );
+        long countByParticipation_IdAndBillableTrue(Long participationId);
+        long countByParticipation_IdAndBillableFalse(Long participationId);
+        long countByParticipation_CampaignIdAndBillableTrue(Long campaignId);
+        long countByParticipation_CampaignIdAndBillableFalse(Long campaignId);
     }
