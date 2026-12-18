@@ -2,8 +2,10 @@ package com.affiliatelink.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.core.PropertyReferenceException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,6 +31,23 @@ public class GlobalExceptionHandler {
         problem.setInstance(URI.create(request.getRequestURI()));
 
         return problem;
+    }
+    @ExceptionHandler(PostbackRateLimitExceededException.class)
+    public ResponseEntity<ProblemDetail> handlePostbackRateLimit(
+            PostbackRateLimitExceededException exception,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = createProblem(
+                HttpStatus.TOO_MANY_REQUESTS,
+                "Postback Rate Limit Exceeded",
+                exception.getMessage(),
+                request
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(exception.getRetryAfterSeconds()))
+                .body(problem);
     }
     @ExceptionHandler(InvalidCommissionDicesstionException.class)
     public ProblemDetail handleAlreadyHandled(HttpServletRequest request , InvalidCommissionDicesstionException exception){
