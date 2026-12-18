@@ -30,6 +30,18 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+    @ExceptionHandler(InvalidCommissionDicesstionException.class)
+    public ProblemDetail handleAlreadyHandled(HttpServletRequest request , InvalidCommissionDicesstionException exception){
+        return createProblem(HttpStatus.CONFLICT , "status change error ", exception.getMessage(), request);
+    }
+    @ExceptionHandler(CommissionAlreadyHandledException.class)
+    public ProblemDetail handleAlreadyHandled(HttpServletRequest request , CommissionAlreadyHandledException exception){
+        return createProblem(HttpStatus.CONFLICT , "Already handled ", exception.getMessage(), request);
+    }
+    @ExceptionHandler(CommissionNotFoundException.class)
+    public ProblemDetail handlecommissionnotfound(HttpServletRequest request , CommissionNotFoundException exception){
+        return createProblem(HttpStatus.NOT_FOUND , "Commission Not Found" , exception.getMessage(), request);
+    }
     @ExceptionHandler(ParticipationNotActiveException.class)
     public ProblemDetail hanlePartnotactive(HttpServletRequest request , ParticipationNotActiveException exception){
         return createProblem(
