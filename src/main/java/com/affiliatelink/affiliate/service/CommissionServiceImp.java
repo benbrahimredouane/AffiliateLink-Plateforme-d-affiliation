@@ -13,6 +13,7 @@ import com.affiliatelink.common.exception.NotCampaignOwnerException;
 import com.affiliatelink.offer.CampaignRules;
 import com.affiliatelink.offer.OfferApi;
 import com.affiliatelink.offer.model.Campaign;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class CommissionServiceImp implements CommissionService {
     private final CommissionRepository commissionRepository;
     private final BudgetService budgetService;
     private final OfferApi offerApi;
+    private final MeterRegistry meterRegistry;
 
     // CPC: one commission per billable click
     @Transactional
@@ -41,6 +43,7 @@ public class CommissionServiceImp implements CommissionService {
         commission.setClick(click);
         commission.setAmount(amount);
         Commission saved = commissionRepository.save(commission);
+        meterRegistry.counter("affiliate.commissions", "modele", "CPC").increment();
         log.info("Business event commission.created - commissionId: {}, campaignId: {}, publisherId: {}, source: click",
                 saved.getId(), campaignId, saved.getPublisherId());
         return saved;
@@ -59,6 +62,10 @@ public class CommissionServiceImp implements CommissionService {
         commission.setConversion(conversion);
         commission.setAmount(amount);
         Commission saved = commissionRepository.save(commission);
+        String modele = conversion.getType() == com.affiliatelink.affiliate.model.ConversionType.LEAD
+                ? "CPL"
+                : "CPA";
+        meterRegistry.counter("affiliate.commissions", "modele", modele).increment();
         log.info("Business event commission.created - commissionId: {}, campaignId: {}, publisherId: {}, source: conversion",
                 saved.getId(), campaignId, saved.getPublisherId());
         return saved;
@@ -89,10 +96,12 @@ public class CommissionServiceImp implements CommissionService {
             }
             commission.setStatus(CommissionStatus.REFUSEE);
             commission.setRejectionReason(req.motif());
-
-
+        } else {
+            throw new InvalidCommissionDicesstionException("decision must be VALIDEE or REFUSEE");
         }
         commissionRepository.save(commission);
+        String decision = commission.getStatus() == CommissionStatus.VALIDEE ? "validee" : "refusee";
+        meterRegistry.counter("affiliate.commissions.decisions", "decision", decision).increment();
         log.info("Business event commission.decided - commissionId: {}, campaignId: {}, advertiserId: {}, decision: {}",
                 commission.getId(), commission.getCampaignId(), advertiserId, commission.getStatus().name());
     }

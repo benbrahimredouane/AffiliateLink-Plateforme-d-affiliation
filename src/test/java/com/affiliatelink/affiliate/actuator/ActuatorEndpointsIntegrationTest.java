@@ -1,11 +1,11 @@
-package com.affiliatelink.affiliate.actuator;
+package com.affiliatelink.actuator;
 
 import com.affiliatelink.AffiliatelinkApplication;
 import org.junit.jupiter.api.Test;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -31,6 +31,9 @@ class ActuatorEndpointsIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     @org.springframework.test.context.DynamicPropertySource
     static void configureDatabase(org.springframework.test.context.DynamicPropertyRegistry registry) {
@@ -78,6 +81,24 @@ class ActuatorEndpointsIntegrationTest {
                 .andExpect(jsonPath("$.app.contact").exists())
                 .andExpect(jsonPath("$.app.developer").exists())
                 .andExpect(jsonPath("$.build.version").exists());
+    }
+
+    @Test
+    void shouldExposeBusinessMetricsOnlyToAdmin() throws Exception {
+        meterRegistry.counter("affiliate.clics", "facturable", "true").increment();
+
+        mockMvc.perform(get("/actuator/metrics/affiliate.clics"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/metrics/affiliate.clics")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("publisher").roles("PUBLISHER")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/actuator/metrics/affiliate.clics")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("affiliate.clics"))
+                .andExpect(jsonPath("$.measurements[0].value").value(1.0));
     }
 
     @Test

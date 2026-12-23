@@ -5,6 +5,14 @@ import com.affiliatelink.affiliate.dto.postback.PostbackRes;
 import com.affiliatelink.affiliate.dto.postback.PostbackResult;
 import com.affiliatelink.affiliate.service.ConversionService;
 import com.affiliatelink.affiliate.service.PostbackRateLimiter;
+import com.affiliatelink.common.exception.AttributionWindowExpiredException;
+import com.affiliatelink.common.exception.BudgetExhaustedException;
+import com.affiliatelink.common.exception.ClickNotFoundException;
+import com.affiliatelink.common.exception.ConversionTypeMismatchException;
+import com.affiliatelink.common.exception.NotCampaignOwnerException;
+import com.affiliatelink.common.exception.PostbackRateLimitExceededException;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import com.affiliatelink.profile.security.model.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PostbackController {
     private final ConversionService conversionService;
     private final PostbackRateLimiter postbackRateLimiter;
+    private final MeterRegistry meterRegistry;
 
     @PreAuthorize("hasRole('ADVERTISER')")
     @PostMapping("/postbacks")
@@ -33,23 +42,65 @@ public class PostbackController {
                                                 @Valid @RequestBody PostbackReq req) {
         Long advertiserId = auth.getProfileId();
 
-        PostbackResult result;
-
         try {
             postbackRateLimiter.checkLimit(advertiserId);
-            try {
-                result = conversionService.enregistrer(advertiserId, req);
-            } catch (DataIntegrityViolationException exception) {
-                // Concurrent duplicate: retry so the idempotence check returns the existing conversion.
-                result = conversionService.enregistrer(advertiserId, req);
-            }
-        } catch (RuntimeException exception) {
-            log.warn("Business event postback.rejected - advertiserId: {}, clickId: {}, errorType: {}",
-                    advertiserId, req.clickId(), exception.getClass().getSimpleName());
+        } catch (PostbackRateLimitExceededException exception) {
+            meterRegistry.counter("affiliate.postbacks.limites").increment();
             throw exception;
         }
 
-        HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(result.conversion());
+        // The timer starts after rate limiting: limited requests have their own counter.
+        Timer.Sample sample = Timer.start(meterRegistry);
+        try {
+            PostbackResult result;
+            try {
+                result = conversionService.enregistrer(advertiserId, req);
+            } catch (DataIntegrityViolationException exception) {
+                // A concurrent duplicate may have won the unique-constraint race.
+                // Retry after the failed transaction so the idempotence check can return it.
+                result = conversionService.enregistrer(advertiserId, req);
+            }
+
+            String resultat = result.created() ? "accepte" : "doublon";
+            recordPostback(sample, resultat, "AUCUNE");
+
+            HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;
+            return ResponseEntity.status(status).body(result.conversion());
+        } catch (RuntimeException exception) {
+            log.warn("Business event postback.rejected - advertiserId: {}, clickId: {}, errorType: {}",
+                    advertiserId, req.clickId(), exception.getClass().getSimpleName());
+            String raison = rejectionReason(exception);
+            if (raison != null) {
+                recordPostback(sample, "refuse", raison);
+            }
+            throw exception;
+        }
+    }
+
+    private void recordPostback(Timer.Sample sample, String resultat, String raison) {
+        sample.stop(Timer.builder("affiliate.postbacks")
+                .tag("resultat", resultat)
+                .tag("raison", raison)
+                .register(meterRegistry));
+    }
+
+    private String rejectionReason(RuntimeException exception) {
+        if (exception instanceof ClickNotFoundException) {
+            return "CLIC_INCONNU";
+        }
+        if (exception instanceof NotCampaignOwnerException) {
+            return "AUTRE_MARQUE";
+        }
+        if (exception instanceof AttributionWindowExpiredException) {
+            return "FENETRE_DEPASSEE";
+        }
+        if (exception instanceof ConversionTypeMismatchException) {
+            return "TYPE_INCOMPATIBLE";
+        }
+        if (exception instanceof BudgetExhaustedException) {
+            return "BUDGET_EPUISE";
+        }
+        return null;
+
     }
 }

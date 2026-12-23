@@ -8,6 +8,7 @@ import com.affiliatelink.affiliate.repository.ParticipationRepository;
 import com.affiliatelink.common.exception.CampaignNotActiveException;
 import com.affiliatelink.common.exception.ParticipationNotFoundException;
 import com.affiliatelink.offer.OfferApi;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class TrackingServiceImp implements TrackingService{
     private final OfferApi offerApi;
     private final ParticipationRepository participationRepository;
     private final CommissionService commissionService;
+    private final MeterRegistry meterRegistry;
 
     @Transactional
     public ClickTrackRes enregisterClick(String code , String ip){
@@ -88,7 +90,11 @@ public class TrackingServiceImp implements TrackingService{
             commissionService.creerPourClick(savedClick);
         }
 
-
+        meterRegistry.counter(
+                "affiliate.clics",
+                "facturable",
+                Boolean.toString(savedClick.isBillable())
+        ).increment();
 
         return new ClickTrackRes(savedClick.getClickId(), url);
 
