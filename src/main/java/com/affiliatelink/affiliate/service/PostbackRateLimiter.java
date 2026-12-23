@@ -1,8 +1,9 @@
+
 package com.affiliatelink.affiliate.service;
 
+import com.affiliatelink.affiliate.config.AffiliateProperties;
 import com.affiliatelink.common.exception.PostbackRateLimitExceededException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -19,16 +20,20 @@ public class PostbackRateLimiter {
     private final Map<Long, RateLimitWindow> advertiserWindows = new HashMap<>();
 
     @Autowired
-    public PostbackRateLimiter(
-            @Value("${app.postback.rate-limit.requests-per-minute:5}") int requestsPerMinute
-    ) {
-        this(requestsPerMinute, Duration.ofMinutes(1), Clock.systemUTC());
+    public PostbackRateLimiter(AffiliateProperties affiliateProperties) {
+        this(
+                affiliateProperties.getPostbackRequestsPerMinute(),
+                Duration.ofMinutes(1),
+                Clock.systemUTC()
+        );
     }
 
-    // Constructor kept package-visible for tests with a controlled clock.
+    // Constructor used by tests with a controlled clock.
     PostbackRateLimiter(int requestsPerMinute, Duration window, Clock clock) {
         if (requestsPerMinute < 1) {
-            throw new IllegalArgumentException("The postback rate limit must be greater than zero.");
+            throw new IllegalArgumentException(
+                    "The postback rate limit must be greater than zero."
+            );
         }
 
         this.requestsPerMinute = requestsPerMinute;
@@ -53,7 +58,10 @@ public class PostbackRateLimiter {
 
         advertiserWindows.put(
                 advertiserId,
-                new RateLimitWindow(currentWindow.startedAt(), currentWindow.requestCount() + 1)
+                new RateLimitWindow(
+                        currentWindow.startedAt(),
+                        currentWindow.requestCount() + 1
+                )
         );
     }
 

@@ -1,5 +1,6 @@
 package com.affiliatelink.affiliate.service;
 
+import com.affiliatelink.affiliate.config.AffiliateProperties;
 import com.affiliatelink.affiliate.dto.postback.PostbackReq;
 import com.affiliatelink.affiliate.dto.postback.PostbackRes;
 import com.affiliatelink.affiliate.dto.postback.PostbackResult;
@@ -24,12 +25,11 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class ConversionServiceImp implements ConversionService {
-    private static final int ATTRIBUTION_DAYS = 30;
-
     private final ConversionRepository conversionRepository;
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
     private final CommissionService commissionService;
+    private final AffiliateProperties affiliateProperties;
 
     @Transactional
     public PostbackResult enregistrer(Long advertiserId, PostbackReq req) {
@@ -52,8 +52,11 @@ public class ConversionServiceImp implements ConversionService {
         }
 
         // 4. attribution window
-        if (click.getCreatedAt().isBefore(LocalDateTime.now().minusDays(ATTRIBUTION_DAYS))) {
-            throw new AttributionWindowExpiredException("this click is older than " + ATTRIBUTION_DAYS + " days");
+        // Read the attribution period from the application configuration.
+        int attributionDays = affiliateProperties.getAttributionWindowDays();
+        if (click.getCreatedAt().isBefore(LocalDateTime.now().minusDays(attributionDays))) {
+            throw new AttributionWindowExpiredException(
+                    "this click is older than " + attributionDays + " days");
         }
 
         // 5. the declared type must match the payout model of the campaign
