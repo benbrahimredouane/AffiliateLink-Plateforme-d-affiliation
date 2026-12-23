@@ -25,5 +25,10 @@ services:
       - "3000:3000"
       - "4317:4317"
       - "4318:4318"
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/custom/affiliatelink-overview.json
+    volumes:
+      - ./monitoring/grafana/dashboards/affiliatelink-overview.json:/otel-lgtm/grafana/conf/provisioning/dashboards/custom/affiliatelink-overview.json:ro
+      - ./monitoring/grafana/dashboards-provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/custom.yaml:ro
 volumes:
   postgres_data:
