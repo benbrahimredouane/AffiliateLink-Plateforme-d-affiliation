@@ -13,6 +13,8 @@ import com.affiliatelink.common.exception.NotCampaignOwnerException;
 import com.affiliatelink.common.exception.PostbackRateLimitExceededException;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import io.micrometer.observation.Observation;
+import io.micrometer.observation.ObservationRegistry;
 import com.affiliatelink.profile.security.model.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +37,7 @@ public class PostbackController {
     private final ConversionService conversionService;
     private final PostbackRateLimiter postbackRateLimiter;
     private final MeterRegistry meterRegistry;
+    private final ObservationRegistry observationRegistry;
 
     @PreAuthorize("hasRole('ADVERTISER')")
     @PostMapping("/postbacks")
@@ -54,11 +57,11 @@ public class PostbackController {
         try {
             PostbackResult result;
             try {
-                result = conversionService.enregistrer(advertiserId, req);
+                result = observePostback(advertiserId, req);
             } catch (DataIntegrityViolationException exception) {
                 // A concurrent duplicate may have won the unique-constraint race.
                 // Retry after the failed transaction so the idempotence check can return it.
-                result = conversionService.enregistrer(advertiserId, req);
+                result = observePostback(advertiserId, req);
             }
 
             String resultat = result.created() ? "accepte" : "doublon";
@@ -75,6 +78,13 @@ public class PostbackController {
             }
             throw exception;
         }
+    }
+
+    // This creates a child span inside the HTTP request trace.
+    private PostbackResult observePostback(Long advertiserId, PostbackReq req) {
+        return Observation.createNotStarted("affiliate.postback.process", observationRegistry)
+                .lowCardinalityKeyValue("operation", "postback")
+                .observe(() -> conversionService.enregistrer(advertiserId, req));
     }
 
     private void recordPostback(Timer.Sample sample, String resultat, String raison) {
