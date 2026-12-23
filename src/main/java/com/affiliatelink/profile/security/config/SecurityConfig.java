@@ -67,7 +67,10 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider)
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**","/error").permitAll()
+                        .requestMatchers("/api/auth/**", "/error").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        .requestMatchers("/actuator/info").hasRole("ADMIN")
+                        .requestMatchers("/actuator/**").denyAll()
 
                         .requestMatchers(
                                 HttpMethod.POST,
