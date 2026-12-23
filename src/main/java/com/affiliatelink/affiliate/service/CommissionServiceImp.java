@@ -14,6 +14,7 @@ import com.affiliatelink.offer.CampaignRules;
 import com.affiliatelink.offer.OfferApi;
 import com.affiliatelink.offer.model.Campaign;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CommissionServiceImp implements CommissionService {
     private final CommissionRepository commissionRepository;
     private final BudgetService budgetService;
@@ -38,7 +40,10 @@ public class CommissionServiceImp implements CommissionService {
         commission.setPublisherId(click.getParticipation().getPublisherId());
         commission.setClick(click);
         commission.setAmount(amount);
-        return commissionRepository.save(commission);
+        Commission saved = commissionRepository.save(commission);
+        log.info("Business event commission.created - commissionId: {}, campaignId: {}, publisherId: {}, source: click",
+                saved.getId(), campaignId, saved.getPublisherId());
+        return saved;
     }
 
     // CPL / CPA: one commission per declared conversion
@@ -53,7 +58,10 @@ public class CommissionServiceImp implements CommissionService {
         commission.setPublisherId(click.getParticipation().getPublisherId());
         commission.setConversion(conversion);
         commission.setAmount(amount);
-        return commissionRepository.save(commission);
+        Commission saved = commissionRepository.save(commission);
+        log.info("Business event commission.created - commissionId: {}, campaignId: {}, publisherId: {}, source: conversion",
+                saved.getId(), campaignId, saved.getPublisherId());
+        return saved;
     }
     @Transactional
     public void decider(Long advertiserId , Long  commissionId , CommissionReq req){
@@ -82,12 +90,11 @@ public class CommissionServiceImp implements CommissionService {
             commission.setStatus(CommissionStatus.REFUSEE);
             commission.setRejectionReason(req.motif());
 
-            
+
         }
         commissionRepository.save(commission);
-
-
-
+        log.info("Business event commission.decided - commissionId: {}, campaignId: {}, advertiserId: {}, decision: {}",
+                commission.getId(), commission.getCampaignId(), advertiserId, commission.getStatus().name());
     }
 
 }

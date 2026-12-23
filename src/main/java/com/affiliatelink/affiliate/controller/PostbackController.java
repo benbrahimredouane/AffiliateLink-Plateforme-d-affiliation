@@ -8,6 +8,7 @@ import com.affiliatelink.affiliate.service.PostbackRateLimiter;
 import com.affiliatelink.profile.security.model.UserPrincipal;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Slf4j
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class PostbackController {
@@ -31,16 +33,20 @@ public class PostbackController {
                                                 @Valid @RequestBody PostbackReq req) {
         Long advertiserId = auth.getProfileId();
 
-        postbackRateLimiter.checkLimit(advertiserId);
-
         PostbackResult result;
 
         try {
-            result = conversionService.enregistrer(advertiserId, req);
-        } catch (DataIntegrityViolationException exception) {
-            // the same declaration arrived at the same time and won the race:
-            // call again (new transaction), the idempotence check now finds it -> 200
-            result = conversionService.enregistrer(advertiserId, req);
+            postbackRateLimiter.checkLimit(advertiserId);
+            try {
+                result = conversionService.enregistrer(advertiserId, req);
+            } catch (DataIntegrityViolationException exception) {
+                // Concurrent duplicate: retry so the idempotence check returns the existing conversion.
+                result = conversionService.enregistrer(advertiserId, req);
+            }
+        } catch (RuntimeException exception) {
+            log.warn("Business event postback.rejected - advertiserId: {}, clickId: {}, errorType: {}",
+                    advertiserId, req.clickId(), exception.getClass().getSimpleName());
+            throw exception;
         }
 
         HttpStatus status = result.created() ? HttpStatus.CREATED : HttpStatus.OK;

@@ -26,10 +26,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 @Service
+@Slf4j
 public class CampaignServiceImp implements  CampaignService {
 
     private final CampaignRepository campaignRepository;
@@ -86,6 +88,8 @@ public class CampaignServiceImp implements  CampaignService {
 
             for (Campaign other : others) {
                 other.changeStatus(CampaignStatus.PAUSED);
+                log.info("Business event campaign.paused - campaignId: {}, reason: replaced_by_another_active_campaign",
+                        other.getId());
                 eventPublisher.publishEvent(new CampaignStopped(other.getId()));
             }
             campaignRepository.flush();   // the pause reaches the database before the activation
@@ -94,6 +98,10 @@ public class CampaignServiceImp implements  CampaignService {
         campaign.changeStatus(newStatus);
 
         if (newStatus == CampaignStatus.PAUSED || newStatus == CampaignStatus.ENDED) {
+            if (newStatus == CampaignStatus.PAUSED) {
+                log.info("Business event campaign.paused - campaignId: {}, reason: status_changed_by_user",
+                        campaign.getId());
+            }
             eventPublisher.publishEvent(new CampaignStopped(campaign.getId()));
         }
     }

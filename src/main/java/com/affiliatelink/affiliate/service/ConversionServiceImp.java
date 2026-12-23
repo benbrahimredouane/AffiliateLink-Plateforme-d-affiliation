@@ -1,6 +1,5 @@
 package com.affiliatelink.affiliate.service;
 
-import com.affiliatelink.affiliate.config.AffiliateProperties;
 import com.affiliatelink.affiliate.dto.postback.PostbackReq;
 import com.affiliatelink.affiliate.dto.postback.PostbackRes;
 import com.affiliatelink.affiliate.dto.postback.PostbackResult;
@@ -16,6 +15,7 @@ import com.affiliatelink.common.exception.NotCampaignOwnerException;
 import com.affiliatelink.offer.CampaignRules;
 import com.affiliatelink.offer.OfferApi;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,12 +24,14 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ConversionServiceImp implements ConversionService {
+    private static final int ATTRIBUTION_DAYS = 30;
+
     private final ConversionRepository conversionRepository;
     private final ClickRepository clickRepository;
     private final OfferApi offerApi;
     private final CommissionService commissionService;
-    private final AffiliateProperties affiliateProperties;
 
     @Transactional
     public PostbackResult enregistrer(Long advertiserId, PostbackReq req) {
@@ -38,6 +40,8 @@ public class ConversionServiceImp implements ConversionService {
         Optional<Conversion> existing =
                 conversionRepository.findByAdvertiserIdAndOrderId(advertiserId, req.orderId());
         if (existing.isPresent()) {
+            log.info("Business event postback.duplicate - advertiserId: {}, conversionId: {}, clickId: {}",
+                    advertiserId, existing.get().getId(), existing.get().getClick().getClickId());
             return new PostbackResult(toRes(existing.get()), false);
         }
 
@@ -52,11 +56,8 @@ public class ConversionServiceImp implements ConversionService {
         }
 
         // 4. attribution window
-        // Read the attribution period from the application configuration.
-        int attributionDays = affiliateProperties.getAttributionWindowDays();
-        if (click.getCreatedAt().isBefore(LocalDateTime.now().minusDays(attributionDays))) {
-            throw new AttributionWindowExpiredException(
-                    "this click is older than " + attributionDays + " days");
+        if (click.getCreatedAt().isBefore(LocalDateTime.now().minusDays(ATTRIBUTION_DAYS))) {
+            throw new AttributionWindowExpiredException("this click is older than " + ATTRIBUTION_DAYS + " days");
         }
 
         // 5. the declared type must match the payout model of the campaign
@@ -78,6 +79,10 @@ public class ConversionServiceImp implements ConversionService {
         // reserve the budget (locks the campaign) and create the EN_ATTENTE commission;
         // if the budget is not enough this throws, and the conversion above is rolled back
         commissionService.creerPourConversion(saved);
+
+        log.info("Business event postback.accepted - advertiserId: {}, conversionId: {}, clickId: {}, campaignId: {}",
+                advertiserId, saved.getId(), click.getClickId(),
+                click.getParticipation().getCampaignId());
 
         return new PostbackResult(toRes(saved), true);
     }

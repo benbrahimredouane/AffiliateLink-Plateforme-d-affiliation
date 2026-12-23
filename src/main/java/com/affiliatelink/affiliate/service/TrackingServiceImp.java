@@ -1,6 +1,5 @@
 package com.affiliatelink.affiliate.service;
 
-import com.affiliatelink.affiliate.config.AffiliateProperties;
 import com.affiliatelink.affiliate.dto.clicktrack.ClickTrackRes;
 import com.affiliatelink.affiliate.model.Click;
 import com.affiliatelink.affiliate.model.Participation;
@@ -29,7 +28,6 @@ public class TrackingServiceImp implements TrackingService{
     private final OfferApi offerApi;
     private final ParticipationRepository participationRepository;
     private final CommissionService commissionService;
-    private final AffiliateProperties affiliateProperties;
 
     @Transactional
     public ClickTrackRes enregisterClick(String code , String ip){
@@ -50,14 +48,12 @@ public class TrackingServiceImp implements TrackingService{
         //hash ip
         String hashedIp = hashToken(ip);
 
-        // Check whether this IP clicked this link within the configured period.
+        //check this ip clicks from the last 10 min
 
-        // Read the click deduplication period from the application configuration.
-        LocalDateTime deduplicationDate = LocalDateTime.now()
-                .minusMinutes(affiliateProperties.getClickDeduplicationMinutes());
+        LocalDateTime a10min_ago = LocalDateTime.now().minusMinutes(10);
 
         boolean alreadyClicked = clickRepository.existsByParticipation_idAndHashedIpAndCreatedAtAfter(
-                participation.get().getId(), hashedIp, deduplicationDate
+                participation.get().getId(), hashedIp ,a10min_ago
         );
 
         boolean billable = !alreadyClicked;
@@ -81,6 +77,10 @@ public class TrackingServiceImp implements TrackingService{
 
 
         participationRepository.incrementClicks(newParticipation.getId());
+
+        log.info("Business event click.tracked - clickId: {}, participationId: {}, campaignId: {}, billable: {}",
+                savedClick.getClickId(), newParticipation.getId(),
+                newParticipation.getCampaignId(), savedClick.isBillable());
 
         // CPC: only a billable click creates a commission (the campaign is locked while the budget is checked)
         if (savedClick.isBillable()
