@@ -3,11 +3,16 @@ package com.affiliatelink.offer.controller;
 import com.affiliatelink.offer.dto.*;
 import com.affiliatelink.offer.model.Niche;
 import com.affiliatelink.offer.service.OfferService;
+import com.affiliatelink.profile.security.config.SecurityConfig;
+import com.affiliatelink.profile.security.service.CustomUserDetailsService;
+import com.affiliatelink.profile.security.service.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -21,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(OfferController.class)
+@Import(SecurityConfig.class)
 class OfferControllerTest {
 
     @Autowired
@@ -29,7 +35,14 @@ class OfferControllerTest {
     @MockitoBean
     private OfferService offerService;
 
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService customUserDetailsService;
+
     @Test
+    @WithMockUser(roles = "ADVERTISER")
     void shouldCreateOfferAndReturn201() throws Exception {
         CreateOfferRes response = new CreateOfferRes(
                 1L, 10L, "Java course", "Learn Java",
@@ -60,6 +73,7 @@ class OfferControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADVERTISER")
     void shouldReturn400WhenCreateOfferRequestIsInvalid() throws Exception {
         mockMvc.perform(post("/api/offers")
                         .contentType("application/json")
@@ -97,6 +111,7 @@ class OfferControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "ADVERTISER")
     void shouldUpdateOfferAndReturn200() throws Exception {
         FindOfferRes response = new FindOfferRes(
                 1L, 10L, "Updated Java course", "Updated description",

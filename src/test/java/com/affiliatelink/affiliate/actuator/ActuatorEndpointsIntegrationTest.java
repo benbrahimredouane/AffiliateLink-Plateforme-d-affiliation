@@ -34,12 +34,15 @@ class ActuatorEndpointsIntegrationTest {
 
     @Autowired
     private MeterRegistry meterRegistry;
-
     @org.springframework.test.context.DynamicPropertySource
     static void configureDatabase(org.springframework.test.context.DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
+
+        // a valid Base64 secret, for tests only
+        registry.add("security.jwt.secret",
+                () -> "dGVzdC1vbmx5LXNlY3JldC1rZXktZm9yLWp3dC10ZXN0cy0zMmJ5dGVz");
     }
 
     @Test
@@ -103,7 +106,9 @@ class ActuatorEndpointsIntegrationTest {
 
     @Test
     void shouldNotExposeOtherActuatorEndpoints() throws Exception {
-        mockMvc.perform(get("/actuator/env"))
+        mockMvc.perform(get("/actuator/env")
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors
+                                .user("admin").roles("ADMIN")))
                 .andExpect(status().isForbidden());
     }
 }

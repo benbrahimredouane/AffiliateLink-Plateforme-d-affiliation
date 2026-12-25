@@ -16,10 +16,15 @@ import com.affiliatelink.profile.repository.PublisherProfileRepository;
 
 import jakarta.persistence.EntityManager;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -323,8 +328,22 @@ class AffiliateLinkPostgresIntegrationTest {
     // SERVICE INTEGRATION
     // =========================
 
+    @Autowired
+    private UserDetailsService userDetailsService;
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private void authenticateAs(String email) {
+        UserDetails user = userDetailsService.loadUserByUsername(email);
+        var auth = new UsernamePasswordAuthenticationToken(
+                user, null, user.getAuthorities());
+        SecurityContextHolder.getContext().setAuthentication(auth);
+    }
     @Test
-    @WithMockUser(roles = "ADVERTISER")
+
     void shouldCreateOfferAndCampaignWithRealDatabase() {
 
         AdvertiserProfile advertiser = createAdvertiser(
@@ -332,8 +351,10 @@ class AffiliateLinkPostgresIntegrationTest {
                 "Active company",
                 Status.ACTIVE
         );
-
         advertiser = advertiserRepository.saveAndFlush(advertiser);
+        authenticateAs(advertiser.getEmail());
+
+
 
         CreateOfferReq offerReq = new CreateOfferReq(
                 advertiser.getId(),
